@@ -1,46 +1,42 @@
-import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import type { DemoIcon } from '@/data/demos';
 import { colors } from '@/theme';
 
 /**
- * iOS app-icon corner radius as a fraction of the icon's side (Apple's
- * template: 180px icon → ~40px radius). Paired with `borderCurve: 'continuous'`
- * this gives the real squircle, not a rounded square.
+ * Corner radius as a fraction of the tile's side, with iOS continuous
+ * corners (`borderCurve: 'continuous'`). Measured off the reference icon's
+ * corner profile: it falls between 0.30 and 0.34, closest to 0.31.
  */
-const ICON_CORNER = 0.24;
-const RIM = 2;
+const CORNER_RATIO = 0.31;
+/** Cream rim as a fraction of the tile's side. */
+const RIM_RATIO = 0.03;
 
 type AppIconProps = {
   icon: DemoIcon;
   size?: number;
 };
 
-/** The app-icon tile shown next to each demo's title: a squircle with a light rim. */
+/** The app-icon tile beside each demo's title: thin cream rim, logo centred on the tile. */
 export function AppIcon({ icon, size = 46 }: AppIconProps) {
-  const outerRadius = size * ICON_CORNER;
-  const inner = size - RIM * 2;
-  // Concentric corners: the inner radius is the outer one minus the rim.
-  const innerRadius = outerRadius - RIM;
+  const radius = size * CORNER_RATIO;
+  const rim = Math.max(1, size * RIM_RATIO);
+  const inner = size - rim * 2;
 
   return (
-    <View style={[styles.rim, { width: size, height: size, borderRadius: outerRadius }]}>
+    <View style={[styles.rim, { width: size, height: size, borderRadius: radius }]}>
       <View
         style={[
           styles.tile,
           {
             width: inner,
             height: inner,
-            borderRadius: innerRadius,
+            // Concentric: the inner corner is the outer one minus the rim.
+            borderRadius: radius - rim,
             backgroundColor: icon.background,
           },
         ]}>
-        {icon.kind === 'logo' ? (
-          <icon.Logo size={inner * icon.scale} color={icon.color} />
-        ) : (
-          <Image source={icon.source} style={StyleSheet.absoluteFill} contentFit="cover" />
-        )}
+        <icon.Logo size={inner * icon.scale} color={icon.color} />
       </View>
     </View>
   );

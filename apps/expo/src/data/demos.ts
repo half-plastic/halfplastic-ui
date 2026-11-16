@@ -4,16 +4,14 @@ import type { ColorValue } from 'react-native';
 
 import { XLogo } from '@/demos/x-drawer/x-logo';
 
-export type DemoIcon =
-  | {
-      kind: 'logo';
-      Logo: ComponentType<{ size: number; color?: ColorValue }>;
-      /** Logo width as a fraction of the tile. */
-      scale: number;
-      background: string;
-      color: string;
-    }
-  | { kind: 'image'; source: ImageSource; background: string };
+/** App-icon artwork: a logo centred on a solid tile. */
+export type DemoIcon = {
+  Logo: ComponentType<{ size: number; color?: ColorValue }>;
+  /** Logo width as a fraction of the tile. */
+  scale: number;
+  background: string;
+  color: string;
+};
 
 export interface Demo {
   slug: string;
@@ -44,7 +42,7 @@ export const demos: Demo[] = [
     description:
       'The X side drawer: the feed slides aside as one rounded card whose corners sit exactly under the screen’s own, so the seam is invisible at rest. The menu fades up underneath it. Drag it, flick it, or tap the avatar.',
     tags: ['drawer', 'gesture', 'spring', 'reanimated'],
-    icon: { kind: 'logo', Logo: XLogo, scale: 0.56, background: '#000000', color: '#FFFFFF' },
+    icon: { Logo: XLogo, scale: 0.52, background: '#000000', color: '#FFFFFF' },
     preview: require('@/assets/previews/x-drawer.png'),
   },
 ];
