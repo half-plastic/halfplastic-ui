@@ -9,8 +9,8 @@ import { colors } from '@/theme';
  * corner profile: it falls between 0.30 and 0.34, closest to 0.31.
  */
 const CORNER_RATIO = 0.31;
-/** Cream rim as a fraction of the tile's side. */
-const RIM_RATIO = 0.03;
+/** Cream rim as a fraction of the tile's side — measured 4.3% on the reference icon. */
+const RIM_RATIO = 0.043;
 
 type AppIconProps = {
   icon: DemoIcon;
