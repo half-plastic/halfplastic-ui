@@ -25,6 +25,7 @@ import {
   DRAWER_SPRING,
   DRAWER_TIMING,
   FEED_DIM_OPACITY,
+  FEED_EDGE_FADE,
   x,
 } from './theme';
 
@@ -119,6 +120,15 @@ export function XDrawerScreen() {
     ),
   }));
 
+  const edgeStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      offset.get(),
+      [0, drawerWidth * FEED_EDGE_FADE],
+      [0, 1],
+      Extrapolation.CLAMP,
+    ),
+  }));
+
   // Fade the menu by fading a black sheet off it rather than animating the
   // menu's own opacity — one layer to blend instead of an offscreen group.
   const menuShadeStyle = useAnimatedStyle(() => ({
@@ -151,6 +161,10 @@ export function XDrawerScreen() {
           <Animated.View style={[styles.feed, { borderRadius: DISPLAY_CORNER_RADIUS }, feedStyle]}>
             <HomeFeed onAvatarPress={() => animateTo(true)} />
             <Animated.View pointerEvents="none" style={[styles.dim, dimStyle]} />
+            <Animated.View
+              pointerEvents="none"
+              style={[styles.edge, { borderRadius: DISPLAY_CORNER_RADIUS }, edgeStyle]}
+            />
             <CloseCatcher isOpen={isOpen} onClose={close} />
           </Animated.View>
         </View>
@@ -213,5 +227,11 @@ const styles = StyleSheet.create({
   dim: {
     ...StyleSheet.absoluteFill,
     backgroundColor: x.feedDim,
+  },
+  edge: {
+    ...StyleSheet.absoluteFill,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: x.feedEdge,
   },
 });

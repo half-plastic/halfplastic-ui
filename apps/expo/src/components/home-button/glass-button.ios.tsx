@@ -1,26 +1,27 @@
-import { Host, Image, ZStack } from '@expo/ui/swift-ui';
+import { Host, RNHostView, ZStack } from '@expo/ui/swift-ui';
 import {
   accessibilityAddTraits,
   accessibilityLabel,
   frame,
   glassEffect,
   onTapGesture,
-  shadow,
 } from '@expo/ui/swift-ui/modifiers';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 
-import { HOME_GLASS_TINT } from './constants';
+import { HOME_GLASS_TINT, HOME_ICON_RATIO } from './constants';
 import { FlatHomeButton } from './flat-button';
+import { GlassRim } from './glass-rim';
+import { HomeIcon } from './home-icon';
 
 const HAS_GLASS = isLiquidGlassAvailable();
 
 type Props = { size: number; onPress: () => void };
 
 /**
- * Real SwiftUI liquid glass: `.glassEffect(.clear.tint(sky).interactive(), in: .circle)`.
- * The rim light, the lensing of whatever is underneath, and the squish-and-glow
- * on touch are all the system's. Clear glass with a strong sky tint reads as a
- * vivid blue over the dark demos and turns pale and glossy over light ones.
+ * Real SwiftUI liquid glass: `.glassEffect(.clear.tint(chelsea).interactive(), in: .circle)`,
+ * with a lit hairline rim on top. The lensing and the squish-and-glow on touch
+ * are the system's; the icon and rim live inside the glass (via RNHostView) so
+ * they move with it.
  */
 export function GlassHomeButton({ size, onPress }: Props) {
   if (!HAS_GLASS) return <FlatHomeButton size={size} onPress={onPress} />;
@@ -38,12 +39,12 @@ export function GlassHomeButton({ size, onPress }: Props) {
           accessibilityLabel('Back to all animations'),
           accessibilityAddTraits(['isButton']),
         ]}>
-        <Image
-          systemName="house.fill"
-          size={size * 0.38}
-          color="#FFFFFF"
-          modifiers={[shadow({ radius: 6, color: 'rgba(255,255,255,0.85)' })]}
-        />
+        <RNHostView matchContents>
+          <HomeIcon size={size * HOME_ICON_RATIO} />
+        </RNHostView>
+        <RNHostView matchContents>
+          <GlassRim size={size} strength={1} />
+        </RNHostView>
       </ZStack>
     </Host>
   );

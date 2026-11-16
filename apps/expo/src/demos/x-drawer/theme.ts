@@ -15,7 +15,19 @@ export const x = {
    * red 231→115, blue 240→119, black 0→23 all fit a #262626 layer at 60%.
    */
   feedDim: '#262626',
+  /**
+   * Hairline traced around the feed card while it's aside. One device pixel
+   * at 14–21% white across reference frames, the same brightness whether the
+   * feed behind it is dimmed or not — so it sits above the dim layer.
+   */
+  feedEdge: 'rgba(255,255,255,0.17)',
 } as const;
+
+/**
+ * The edge hairline fades in over this fraction of the drawer's travel, so
+ * it's gone by the time the card's corners meet the screen's.
+ */
+export const FEED_EDGE_FADE = 0.2;
 
 /** Fraction of the screen the drawer takes; the feed keeps the rest. */
 export const DRAWER_RATIO = 0.856;

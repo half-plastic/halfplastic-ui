@@ -1,11 +1,12 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/components/icon';
-import { HOME_BLUE } from './constants';
+import { HOME_BLUE, HOME_ICON_RATIO } from './constants';
+import { GlassRim } from './glass-rim';
+import { HomeIcon } from './home-icon';
 
 type Props = { size: number; onPress: () => void };
 
-/** Fallback where there's no liquid glass (Android, web, iOS < 26): a solid blue disc. */
+/** Fallback where there's no liquid glass (Android, web, iOS < 26): a solid Chelsea-blue disc with the same lit rim. */
 export function FlatHomeButton({ size, onPress }: Props) {
   return (
     <Pressable
@@ -21,7 +22,10 @@ export function FlatHomeButton({ size, onPress }: Props) {
           transform: [{ scale: pressed ? 0.92 : 1 }],
         },
       ]}>
-      <Icon sf="house.fill" ion="home" size={size * 0.42} color="#FFFFFF" weight="semibold" />
+      <HomeIcon size={size * HOME_ICON_RATIO} />
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <GlassRim size={size} strength={1} />
+      </View>
     </Pressable>
   );
 }
@@ -31,8 +35,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: HOME_BLUE,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.55)',
     elevation: 8,
   },
 });

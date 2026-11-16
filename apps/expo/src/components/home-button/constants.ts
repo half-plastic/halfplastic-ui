@@ -1,8 +1,11 @@
-/** Solid fallback blue (no liquid glass available). */
-export const HOME_BLUE = '#2EA8FF';
+/** Chelsea blue — solid fill where there's no liquid glass. */
+export const HOME_BLUE = '#034694';
 
 /**
- * Tint for the clear liquid glass. Picked by eye from a side-by-side of the
- * native variants: vivid blue with a cyan rim on black, pale glossy sky on light.
+ * Tint for the clear liquid glass. Chelsea blue, nearly opaque so it stays a
+ * deep navy over the dark demos; the rim supplies the glassy edge.
  */
-export const HOME_GLASS_TINT = 'rgba(120,210,255,0.85)';
+export const HOME_GLASS_TINT = 'rgba(3,70,148,0.95)';
+
+/** Icon size relative to the button. */
+export const HOME_ICON_RATIO = 0.42;
