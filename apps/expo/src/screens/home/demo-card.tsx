@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AppIcon } from '@/components/app-icon';
+import { AppIcon, ICON_TILT } from '@/components/app-icon';
 import { PressableScale } from '@/components/pressable-scale';
 import type { Demo } from '@/data/demos';
 import { colors, fonts, radius, spacing } from '@/theme';
@@ -10,16 +10,18 @@ import { PhoneMockup } from './phone-mockup';
 type DemoCardProps = {
   demo: Demo;
   width: number;
+  /** Position in the list — icons tilt right, left, right… down the page. */
+  index: number;
 };
 
 /** App + animation title over a squircle stage holding the preview phone. */
-export function DemoCard({ demo, width }: DemoCardProps) {
+export function DemoCard({ demo, width, index }: DemoCardProps) {
   const open = () => router.push({ pathname: '/demos/[slug]', params: { slug: demo.slug } });
 
   return (
     <View style={styles.card}>
       <View style={styles.titleRow}>
-        <AppIcon icon={demo.icon} />
+        <AppIcon icon={demo.icon} tilt={index % 2 === 0 ? ICON_TILT : -ICON_TILT} />
         <View style={styles.titles}>
           <Text style={styles.app}>{demo.app}</Text>
           <Text style={styles.title} numberOfLines={1}>

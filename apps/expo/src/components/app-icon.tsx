@@ -11,16 +11,21 @@ import { colors } from '@/theme';
 const CORNER_RATIO = 0.31;
 /** Cream rim as a fraction of the tile's side — measured 4.3% on the reference icon. */
 const RIM_RATIO = 0.043;
-/** Slight clockwise tilt — matched to the reference by measuring both with the same edge fit. */
-const TILT = '2.35deg';
+/**
+ * Tilt magnitude in degrees — matched to the reference by measuring both
+ * with the same edge fit. Lists alternate the direction.
+ */
+export const ICON_TILT = 2.35;
 
 type AppIconProps = {
   icon: DemoIcon;
   size?: number;
+  /** Rotation in degrees; positive is clockwise. */
+  tilt?: number;
 };
 
 /** The app-icon tile beside each demo's title: thin cream rim, logo centred on the tile. */
-export function AppIcon({ icon, size = 46 }: AppIconProps) {
+export function AppIcon({ icon, size = 46, tilt = 0 }: AppIconProps) {
   const radius = size * CORNER_RATIO;
   const rim = Math.max(1, size * RIM_RATIO);
   const inner = size - rim * 2;
@@ -29,7 +34,7 @@ export function AppIcon({ icon, size = 46 }: AppIconProps) {
     <View
       style={[
         styles.rim,
-        { width: size, height: size, borderRadius: radius, transform: [{ rotate: TILT }] },
+        { width: size, height: size, borderRadius: radius, transform: [{ rotate: `${tilt}deg` }] },
       ]}>
       <View
         style={[
