@@ -33,11 +33,11 @@ const KNOB_GAP = (FILL_H - KNOB) / 2; // fill hugs the knob by this much
 const DOT = 11;
 const DOT_INSET = PAD + FILL_H / 2; // first/last dot centre from the track edge
 const GLOW = 70;
-/** How far the blur band reaches down over the keyboard: suggestions + the whole first row of keys, fading out in the gap above the second. */
-const KEY_OVERLAP = 110;
+/** How far the blur band reaches down over the keyboard: past the suggestion bar, fading out around the middle of the first row of keys. */
+const KEY_OVERLAP = 80;
 const BAND_H = TRACK_H + 150 + KEY_OVERLAP;
 const BAND_FADE_TOP = 80;
-const BAND_FADE_BOTTOM = 15;
+const BAND_FADE_BOTTOM = 26;
 
 type Props = {
   open: boolean;
@@ -51,11 +51,9 @@ type Props = {
   shown: SharedValue<number>;
 };
 
+/** One crisp detent tick per stop crossed (UISelectionFeedbackGenerator). No extra thud on release. */
 function stepHaptic() {
   Haptics.selectionAsync();
-}
-function snapHaptic() {
-  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
 }
 
 /**
@@ -136,7 +134,6 @@ export function EffortSlider({
       }
       pos.set(withSpring(stops[i], { duration: 380, dampingRatio: 0.72 }));
       scheduleOnRN(commit, i);
-      scheduleOnRN(snapHaptic);
     },
   });
 

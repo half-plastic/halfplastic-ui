@@ -16,6 +16,8 @@ import { gpt, metrics } from './theme';
 const SEG_W = 158;
 const SEG_H = 48;
 const SEG_INSET = 4;
+/** The top fade ends just above where a new message comes to rest, so it never shades the bubble. */
+const FADE_END = metrics.headerTop + metrics.headerButton + 18;
 const SEG_HALF = (SEG_W - SEG_INSET * 2) / 2;
 
 type Props = {
@@ -59,10 +61,10 @@ export function Header({ inChat, onNewChat }: Props) {
   return (
     <View pointerEvents="box-none" style={[styles.root, { paddingTop: insets.top + metrics.headerTop }]}>
       {/* Content scrolling up under the bar fades into the black. */}
-      <Animated.View pointerEvents="none" style={[styles.fade, { height: insets.top + 96 }, fade]}>
+      <Animated.View pointerEvents="none" style={[styles.fade, { height: insets.top + FADE_END }, fade]}>
         <LinearGradient
           colors={['#000000', '#000000', 'rgba(0,0,0,0)']}
-          locations={[0, 0.62, 1]}
+          locations={[0, 0.6, 1]}
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>
