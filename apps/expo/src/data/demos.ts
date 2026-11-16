@@ -2,6 +2,7 @@ import type { ImageSource } from 'expo-image';
 import type { ComponentType } from 'react';
 import type { ColorValue } from 'react-native';
 
+import { BlinkitLogo } from '@/demos/blinkit/blinkit-logo';
 import { OpenAILogo } from '@/demos/chatgpt/openai-logo';
 import { XLogo } from '@/demos/x-drawer/x-logo';
 
@@ -39,6 +40,16 @@ export interface Demo {
  * `src/demos/registry.ts`; the website will read the same list later.
  */
 export const demos: Demo[] = [
+  {
+    slug: 'blinkit',
+    app: 'Blinkit',
+    title: 'Category browsing & product cards',
+    description:
+      'Blinkit’s category flow: a pinned search over the categories grid, a listing pushed like a native screen, and product cards that zoom out of the tapped tile, swipe side to side, and snap to fill the screen (corners landing under the display’s) once you scroll into them.',
+    tags: ['shared element', 'pager', 'liquid glass', 'scroll'],
+    icon: { kind: 'logo', Logo: BlinkitLogo, scale: 0.8, background: '#F8CB46', color: '#000000' },
+    preview: require('@/assets/previews/blinkit.png'),
+  },
   {
     slug: 'x-drawer',
     app: 'X',
