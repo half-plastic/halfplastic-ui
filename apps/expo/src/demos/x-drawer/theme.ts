@@ -16,18 +16,23 @@ export const x = {
    */
   feedDim: '#262626',
   /**
-   * Hairline traced around the feed card while it's aside. One device pixel
-   * at 14–21% white across reference frames, the same brightness whether the
-   * feed behind it is dimmed or not — so it sits above the dim layer.
+   * Line traced around the feed card while it's aside. Above the dim layer so
+   * it keeps its brightness. Deliberately stronger than the reference's
+   * one-pixel hairline: partway open the feed's header is still near-black,
+   * and a hairline there vanishes into the black behind it.
    */
-  feedEdge: 'rgba(255,255,255,0.17)',
+  feedEdge: 'rgba(255,255,255,0.28)',
 } as const;
 
+/** Width of the feed's edge line, in points. */
+export const FEED_EDGE_WIDTH = 1;
+
 /**
- * The edge hairline fades in over this fraction of the drawer's travel, so
- * it's gone by the time the card's corners meet the screen's.
+ * The edge line reaches full strength within this fraction of the drawer's
+ * travel — almost immediately — and is gone only as the card's corners meet
+ * the screen's.
  */
-export const FEED_EDGE_FADE = 0.2;
+export const FEED_EDGE_FADE = 0.06;
 
 /** Fraction of the screen the drawer takes; the feed keeps the rest. */
 export const DRAWER_RATIO = 0.856;

@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { FloatingHomeButton } from '@/components/home-button';
+import { FloatingHomeButton } from '@/components/floating-home-button';
 import { demoScreens } from '@/demos/registry';
 import { colors, fonts } from '@/theme';
 

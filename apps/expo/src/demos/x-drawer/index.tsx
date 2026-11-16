@@ -26,6 +26,7 @@ import {
   DRAWER_TIMING,
   FEED_DIM_OPACITY,
   FEED_EDGE_FADE,
+  FEED_EDGE_WIDTH,
   x,
 } from './theme';
 
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
   edge: {
     ...StyleSheet.absoluteFill,
     borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: FEED_EDGE_WIDTH,
     borderColor: x.feedEdge,
   },
 });
