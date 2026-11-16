@@ -1,7 +1,8 @@
+import RNMaskedView, { type MaskedViewProps } from '@react-native-masked-view/masked-view';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -20,6 +21,8 @@ import { GlassPanel } from './glass/glass-panel';
 import { EFFORTS, gpt, metrics, type Effort } from './theme';
 
 const AnimatedBlur = Animated.createAnimatedComponent(BlurView);
+// The package's class typings predate React 19's JSX types; the runtime component is fine.
+const MaskedView = RNMaskedView as unknown as ComponentType<MaskedViewProps>;
 
 const SIDE = 28;
 const TRACK_H = 72;
@@ -30,12 +33,19 @@ const KNOB_GAP = (FILL_H - KNOB) / 2; // fill hugs the knob by this much
 const DOT = 11;
 const DOT_INSET = PAD + FILL_H / 2; // first/last dot centre from the track edge
 const GLOW = 70;
+/** How far the blur band reaches down over the keyboard: suggestions + the whole first row of keys, fading out in the gap above the second. */
+const KEY_OVERLAP = 110;
+const BAND_H = TRACK_H + 150 + KEY_OVERLAP;
+const BAND_FADE_TOP = 80;
+const BAND_FADE_BOTTOM = 15;
 
 type Props = {
   open: boolean;
   effort: Effort;
   onChange: (effort: Effort) => void;
   onClose: () => void;
+  /** The close animation has finished (the over-keyboard window can go). */
+  onClosed: () => void;
   keyboardHeight: SharedValue<number>;
   /** 0 → 1 as the slider opens; the composer reads it to melt away. */
   shown: SharedValue<number>;
@@ -54,7 +64,15 @@ function snapHaptic() {
  * label flips and a selection tick fires as you cross each midpoint, and on
  * release the knob springs onto the nearest stop.
  */
-export function EffortSlider({ open, effort, onChange, onClose, keyboardHeight, shown }: Props) {
+export function EffortSlider({
+  open,
+  effort,
+  onChange,
+  onClose,
+  onClosed,
+  keyboardHeight,
+  shown,
+}: Props) {
   const { width: W } = useWindowDimensions();
   const trackW = W - SIDE * 2;
   const stops = [DOT_INSET, trackW / 2, trackW - DOT_INSET];
@@ -72,7 +90,11 @@ export function EffortSlider({ open, effort, onChange, onClose, keyboardHeight, 
       current.set(EFFORTS.indexOf(effort));
       shown.set(withSpring(1, { duration: 460, dampingRatio: 0.78 }));
     } else {
-      shown.set(withTiming(0, { duration: 220 }));
+      shown.set(
+        withTiming(0, { duration: 220 }, (finished) => {
+          if (finished) scheduleOnRN(onClosed);
+        }),
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -124,6 +146,10 @@ export function EffortSlider({ open, effort, onChange, onClose, keyboardHeight, 
   const placement = useAnimatedStyle(() => ({
     bottom: keyboardHeight.get() + 1,
   }));
+  // The blur reaches down over the suggestion bar and the top row of keys.
+  const bandPlacement = useAnimatedStyle(() => ({
+    bottom: keyboardHeight.get() - KEY_OVERLAP,
+  }));
 
   const track = useAnimatedStyle(() => {
     const s = shown.get();
@@ -165,10 +191,19 @@ export function EffortSlider({ open, effort, onChange, onClose, keyboardHeight, 
       style={StyleSheet.absoluteFill}>
       <Pressable accessibilityLabel="Close effort picker" onPress={onClose} style={StyleSheet.absoluteFill} />
 
-      <Animated.View pointerEvents="none" style={[styles.blurBand, placement, blurStyle]}>
-        <AnimatedBlur animatedProps={blurProps} tint="dark" style={StyleSheet.absoluteFill} />
-        {/* Feather the band's top edge into the black so it has no seam. */}
-        <LinearGradient colors={['#000000', 'rgba(0,0,0,0)']} style={styles.blurFeather} />
+      <Animated.View pointerEvents="none" style={[styles.blurBand, bandPlacement, blurStyle]}>
+        {/* Feathered at both ends, so the blur melts into the black above and the keys below. */}
+        <MaskedView
+          style={StyleSheet.absoluteFill}
+          maskElement={
+            <LinearGradient
+              colors={['rgba(0,0,0,0)', '#000000', '#000000', 'rgba(0,0,0,0)']}
+              locations={[0, BAND_FADE_TOP / BAND_H, 1 - BAND_FADE_BOTTOM / BAND_H, 1]}
+              style={StyleSheet.absoluteFill}
+            />
+          }>
+          <AnimatedBlur animatedProps={blurProps} tint="dark" style={StyleSheet.absoluteFill} />
+        </MaskedView>
       </Animated.View>
 
       <Animated.View pointerEvents="box-none" style={[styles.anchor, placement]}>
@@ -183,7 +218,7 @@ export function EffortSlider({ open, effort, onChange, onClose, keyboardHeight, 
             style={styles.glow}>
             <Defs>
               <RadialGradient id="glowR" cx="50%" cy="50%" rx="50%" ry="50%">
-                <Stop offset="0" stopColor={gpt.blue} stopOpacity={0.45} />
+                <Stop offset="0" stopColor={gpt.blue} stopOpacity={0.38} />
                 <Stop offset="1" stopColor={gpt.blue} stopOpacity={0} />
               </RadialGradient>
               <RadialGradient id="glowL" cx="50%" cy="50%" rx="50%" ry="50%">
@@ -191,7 +226,7 @@ export function EffortSlider({ open, effort, onChange, onClose, keyboardHeight, 
                 <Stop offset="1" stopColor={gpt.blue} stopOpacity={0} />
               </RadialGradient>
             </Defs>
-            <Ellipse cx={GLOW + trackW - 6} cy={GLOW + TRACK_H / 2} rx={58} ry={52} fill="url(#glowR)" />
+            <Ellipse cx={GLOW + trackW - 6} cy={GLOW + TRACK_H / 2} rx={50} ry={38} fill="url(#glowR)" />
             <Ellipse cx={GLOW + 6} cy={GLOW + TRACK_H / 2} rx={44} ry={44} fill="url(#glowL)" />
           </Svg>
 
@@ -220,14 +255,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    height: TRACK_H + 150,
-  },
-  blurFeather: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 90,
+    height: BAND_H,
   },
   anchor: {
     position: 'absolute',

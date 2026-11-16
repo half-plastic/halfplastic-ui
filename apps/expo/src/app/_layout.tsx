@@ -9,6 +9,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { colors } from '@/theme';
 
@@ -31,23 +32,25 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen
-          name="demos/[slug]"
-          options={{
-            // Demos own every edge gesture (drawers open from the left), so the
-            // swipe-back is off and the floating home button is the way out.
-            gestureEnabled: false,
-            fullScreenGestureEnabled: false,
-            contentStyle: { backgroundColor: '#000' },
-          }}
-        />
-      </Stack>
+      <KeyboardProvider>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen
+            name="demos/[slug]"
+            options={{
+              // Demos own every edge gesture (drawers open from the left), so the
+              // swipe-back is off and the floating home button is the way out.
+              gestureEnabled: false,
+              fullScreenGestureEnabled: false,
+              contentStyle: { backgroundColor: '#000' },
+            }}
+          />
+        </Stack>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

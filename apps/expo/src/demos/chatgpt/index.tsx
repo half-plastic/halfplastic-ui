@@ -13,14 +13,13 @@ import {
 } from 'react-native';
 import Animated, {
   interpolate,
-  KeyboardState,
-  useAnimatedKeyboard,
-  useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { OverKeyboardView, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Composer } from './composer';
@@ -42,10 +41,12 @@ const WELCOME_LINE = 30;
  * ChatGPT's iOS composer and conversation, against canned hipster-ipsum
  * replies. The pieces that make it feel like the app:
  *
- * - the composer morphs with the keyboard itself (it reads the keyboard's
- *   live height, so interactive dismiss drags it back down too);
+ * - the composer morphs with the keyboard itself (keyboard-controller's
+ *   frame-synced height, so it never dips under the keys, and interactive
+ *   dismiss drags it back down too);
  * - the thinking gauge only exists while the composer is expanded, and opens
- *   a liquid-glass effort slider that snaps with haptics;
+ *   a liquid-glass effort slider that snaps with haptics. It lives in its own
+ *   window above the keyboard, so it sits over the keys and blurs the top rows;
  * - sending flies the text out of the composer into its bubble, drops the
  *   Chat/Work switch, and morphs the header's circle into a capsule;
  * - each new message is scrolled to the top, with room below for the reply
@@ -62,22 +63,17 @@ export function ChatGPTScreen() {
   const [text, setText] = useState('');
   const [effort, setEffort] = useState<Effort>('Medium');
   const [sliderOpen, setSliderOpen] = useState(false);
+  // Stays true through the close animation, then the over-keyboard window is torn down.
+  const [sliderMounted, setSliderMounted] = useState(false);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [viewport, setViewport] = useState(H);
   const pendingScroll = useRef<string | null>(null);
 
-  /* keyboard → composer progress */
-  const keyboard = useAnimatedKeyboard();
-  const keyboardFull = useSharedValue(336);
-  useAnimatedReaction(
-    () => (keyboard.state.get() === KeyboardState.OPEN ? keyboard.height.get() : 0),
-    (h) => {
-      if (h > 100) keyboardFull.set(h);
-    },
-  );
-  const progress = useDerivedValue(() =>
-    Math.min(1, Math.max(0, keyboard.height.get() / keyboardFull.get())),
-  );
+  /* keyboard → composer progress, frame-synced with the system keyboard animation */
+  const keyboardAnim = useReanimatedKeyboardAnimation();
+  // The library reports height as a negative translateY on iOS; we want points above the bottom.
+  const keyboardHeight = useDerivedValue(() => Math.abs(keyboardAnim.height.get()));
+  const progress = keyboardAnim.progress;
   const sliderShown = useSharedValue(0);
   const veil = useDerivedValue(() => sliderShown.get() * 0.55);
 
@@ -89,7 +85,7 @@ export function ChatGPTScreen() {
   const welcome = useAnimatedStyle(() => {
     const p = progress.get();
     const composerTop =
-      H - Math.max(restBottom, keyboard.height.get() + C.keyboardGap) -
+      H - Math.max(restBottom, keyboardHeight.get() + C.keyboardGap) -
       interpolate(p, [0, 1], [C.collapsedHeight, C.expandedHeight]);
     const zoneTop = insets.top + metrics.headerTop + HEADER_ZONE;
     return {
@@ -129,6 +125,7 @@ export function ChatGPTScreen() {
 
   const openSlider = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setSliderMounted(true);
     setSliderOpen(true);
   };
 
@@ -189,7 +186,7 @@ export function ChatGPTScreen() {
       <Composer
         inputRef={inputRef}
         progress={progress}
-        keyboardHeight={keyboard.height}
+        keyboardHeight={keyboardHeight}
         veil={veil}
         value={text}
         onChangeText={setText}
@@ -204,14 +201,22 @@ export function ChatGPTScreen() {
         <MessageFlight key={flight.id} flight={flight} top={messageTop} onDone={() => setFlight(null)} />
       )}
 
-      <EffortSlider
-        open={sliderOpen}
-        effort={effort}
-        onChange={setEffort}
-        onClose={() => setSliderOpen(false)}
-        keyboardHeight={keyboard.height}
-        shown={sliderShown}
-      />
+      {/* Its own window above the keyboard, so the slider can sit on the keys like the real one. */}
+      <OverKeyboardView visible={sliderMounted}>
+        {sliderMounted && (
+          <GestureHandlerRootView style={styles.overKeyboard}>
+            <EffortSlider
+              open={sliderOpen}
+              effort={effort}
+              onChange={setEffort}
+              onClose={() => setSliderOpen(false)}
+              onClosed={() => setSliderMounted(false)}
+              keyboardHeight={keyboardHeight}
+              shown={sliderShown}
+            />
+          </GestureHandlerRootView>
+        )}
+      </OverKeyboardView>
     </View>
   );
 }
@@ -223,6 +228,9 @@ const styles = StyleSheet.create({
   },
   turn: {
     marginBottom: 28,
+  },
+  overKeyboard: {
+    flex: 1,
   },
   welcome: {
     position: 'absolute',
