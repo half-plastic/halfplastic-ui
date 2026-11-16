@@ -2,6 +2,7 @@ import type { ImageSource } from 'expo-image';
 import type { ComponentType } from 'react';
 import type { ColorValue } from 'react-native';
 
+import { OpenAILogo } from '@/demos/chatgpt/openai-logo';
 import { XLogo } from '@/demos/x-drawer/x-logo';
 
 /** App-icon artwork: a logo centred on a solid tile, or a full-bleed image. */
@@ -47,6 +48,16 @@ export const demos: Demo[] = [
     tags: ['drawer', 'gesture', 'spring', 'reanimated'],
     icon: { kind: 'logo', Logo: XLogo, scale: 0.52, background: '#000000', color: '#FFFFFF' },
     preview: require('@/assets/previews/x-drawer.png'),
+  },
+  {
+    slug: 'chatgpt',
+    app: 'ChatGPT',
+    title: 'Composer & thinking slider',
+    description:
+      'ChatGPT’s composer: it grows with the keyboard, hides a thinking-effort gauge that opens a liquid-glass slider with snapping haptics, and flies each sent message up into its bubble while the header morphs. Replies are streamed hipster ipsum.',
+    tags: ['keyboard', 'liquid glass', 'slider', 'haptics', 'streaming'],
+    icon: { kind: 'logo', Logo: OpenAILogo, scale: 0.6, background: '#000000', color: '#FFFFFF' },
+    preview: require('@/assets/previews/chatgpt.png'),
   },
   {
     slug: 'apple-wallet',

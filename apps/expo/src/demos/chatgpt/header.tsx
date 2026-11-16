@@ -1,0 +1,172 @@
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Icon } from '@/components/icon';
+
+import { ChatActions } from './glass/chat-actions';
+import { GlassCircle } from './glass/glass-circle';
+import { GlassPanel } from './glass/glass-panel';
+import { MemoryIcon, MenuIcon } from './icons';
+import { gpt, metrics } from './theme';
+
+const SEG_W = 158;
+const SEG_H = 48;
+const SEG_INSET = 4;
+const SEG_HALF = (SEG_W - SEG_INSET * 2) / 2;
+
+type Props = {
+  /** A conversation has started: the mode switch and memory pill go, the actions pill comes. */
+  inChat: boolean;
+  onNewChat: () => void;
+};
+
+function tap() {
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+}
+
+export function Header({ inChat, onNewChat }: Props) {
+  const insets = useSafeAreaInsets();
+  const [mode, setMode] = useState<'chat' | 'work'>('chat');
+
+  const indicator = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateX: withSpring(mode === 'chat' ? 0 : SEG_HALF, { duration: 380, dampingRatio: 0.82 }),
+      },
+    ],
+  }));
+  // Both go the instant you send; they come back gently on a new chat.
+  const segment = useAnimatedStyle(() => ({
+    opacity: inChat ? withTiming(0, { duration: 70 }) : withTiming(1, { duration: 260 }),
+  }));
+  const memory = useAnimatedStyle(() => ({
+    opacity: inChat ? withTiming(0, { duration: 120 }) : withTiming(1, { duration: 260 }),
+  }));
+  const fade = useAnimatedStyle(() => ({
+    opacity: withTiming(inChat ? 1 : 0, { duration: 250 }),
+  }));
+
+  const pick = (m: 'chat' | 'work') => {
+    if (m === mode) return;
+    Haptics.selectionAsync();
+    setMode(m);
+  };
+
+  return (
+    <View pointerEvents="box-none" style={[styles.root, { paddingTop: insets.top + metrics.headerTop }]}>
+      {/* Content scrolling up under the bar fades into the black. */}
+      <Animated.View pointerEvents="none" style={[styles.fade, { height: insets.top + 96 }, fade]}>
+        <LinearGradient
+          colors={['#000000', '#000000', 'rgba(0,0,0,0)']}
+          locations={[0, 0.62, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
+
+      <View pointerEvents="box-none" style={styles.bar}>
+        <GlassCircle size={metrics.headerButton} onPress={tap} label="Open sidebar">
+          <MenuIcon size={21} />
+        </GlassCircle>
+
+        <Animated.View
+          pointerEvents={inChat ? 'none' : 'box-none'}
+          style={[styles.segmentWrap, segment]}>
+          <GlassPanel style={styles.segment} interactive>
+            <Animated.View style={[styles.indicator, indicator]} />
+            <View style={styles.segmentRow}>
+              <Pressable accessibilityRole="tab" onPress={() => pick('chat')} style={styles.segmentItem}>
+                <Text style={styles.segmentText}>Chat</Text>
+              </Pressable>
+              <Pressable accessibilityRole="tab" onPress={() => pick('work')} style={styles.segmentItem}>
+                <Text style={styles.segmentText}>Work</Text>
+              </Pressable>
+            </View>
+          </GlassPanel>
+        </Animated.View>
+
+        <ChatActions expanded={inChat} onTemporaryChat={tap} onNewChat={onNewChat} onMore={tap} />
+      </View>
+
+      <Animated.View pointerEvents="none" style={[styles.memory, memory]}>
+        <MemoryIcon size={15} />
+        <Text style={styles.memoryText}>Memory off</Text>
+        <Icon sf="info.circle" ion="information-circle-outline" size={17} color={gpt.memoryInfo} />
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+  },
+  fade: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+  },
+  bar: {
+    height: metrics.headerButton,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: metrics.side,
+  },
+  segmentWrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  segment: {
+    width: SEG_W,
+    height: SEG_H,
+    borderRadius: SEG_H / 2,
+  },
+  indicator: {
+    position: 'absolute',
+    top: SEG_INSET,
+    left: SEG_INSET,
+    width: SEG_HALF,
+    height: SEG_H - SEG_INSET * 2,
+    borderRadius: (SEG_H - SEG_INSET * 2) / 2,
+    backgroundColor: gpt.segmentSelected,
+  },
+  segmentRow: {
+    ...StyleSheet.absoluteFill,
+    flexDirection: 'row',
+    paddingHorizontal: SEG_INSET,
+  },
+  segmentItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentText: {
+    color: gpt.text,
+    fontSize: 17,
+    fontWeight: '500',
+    letterSpacing: -0.2,
+  },
+  memory: {
+    marginTop: 21,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  memoryText: {
+    color: gpt.memory,
+    fontSize: 15,
+    fontWeight: '600',
+    marginRight: 2,
+  },
+});

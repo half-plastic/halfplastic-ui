@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 
 import { AppleWalletScreen } from './apple-wallet';
+import { ChatGPTScreen } from './chatgpt';
 import { XDrawerScreen } from './x-drawer';
 
 /**
@@ -11,4 +12,5 @@ import { XDrawerScreen } from './x-drawer';
 export const demoScreens: Record<string, ComponentType> = {
   'x-drawer': XDrawerScreen,
   'apple-wallet': AppleWalletScreen,
+  chatgpt: ChatGPTScreen,
 };
