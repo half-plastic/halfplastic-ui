@@ -235,7 +235,10 @@ const styles = StyleSheet.create({
   edge: {
     ...StyleSheet.absoluteFill,
     borderCurve: 'continuous',
-    borderWidth: FEED_EDGE_WIDTH,
+    // Sides only, like the reference: no line across the top or bottom.
+    // The stroke tapers to nothing around each corner.
+    borderLeftWidth: FEED_EDGE_WIDTH,
+    borderRightWidth: FEED_EDGE_WIDTH,
     borderColor: x.feedEdge,
   },
 });
