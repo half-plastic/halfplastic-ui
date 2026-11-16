@@ -1,3 +1,4 @@
+import { StyleSheet } from 'react-native';
 import { Easing } from 'react-native-reanimated';
 
 /** Palette and measurements for the X drawer demo — kept local so the folder copies out cleanly. */
@@ -16,16 +17,16 @@ export const x = {
    */
   feedDim: '#262626',
   /**
-   * Line traced around the feed card while it's aside. Above the dim layer so
-   * it keeps its brightness. Deliberately stronger than the reference's
-   * one-pixel hairline: partway open the feed's header is still near-black,
-   * and a hairline there vanishes into the black behind it.
+   * Hairline traced around the feed card while it's aside. Above the dim layer
+   * so it keeps its brightness. One device pixel like the reference, but
+   * brighter: partway open the feed's header is still near-black, and a
+   * fainter hairline there vanishes into the black behind it.
    */
-  feedEdge: 'rgba(255,255,255,0.28)',
+  feedEdge: 'rgba(255,255,255,0.32)',
 } as const;
 
-/** Width of the feed's edge line, in points. */
-export const FEED_EDGE_WIDTH = 1;
+/** Width of the feed's edge line: one device pixel. */
+export const FEED_EDGE_WIDTH = StyleSheet.hairlineWidth;
 
 /**
  * The edge line reaches full strength within this fraction of the drawer's
