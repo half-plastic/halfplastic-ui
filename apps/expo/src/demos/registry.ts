@@ -4,6 +4,7 @@ import { AppleWalletScreen } from './apple-wallet';
 import { BlinkitScreen } from './blinkit';
 import { ChatGPTScreen } from './chatgpt';
 import { DistrictScreen } from './district';
+import { MrmrScreen } from './mrmr';
 import { XDrawerScreen } from './x-drawer';
 
 /**
@@ -17,4 +18,5 @@ export const demoScreens: Record<string, ComponentType> = {
   chatgpt: ChatGPTScreen,
   blinkit: BlinkitScreen,
   district: DistrictScreen,
+  mrmr: MrmrScreen,
 };

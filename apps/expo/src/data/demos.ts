@@ -40,6 +40,16 @@ export interface Demo {
  */
 export const demos: Demo[] = [
   {
+    slug: 'mrmr',
+    app: 'mrmr: local communities',
+    title: 'Swipeable group rooms',
+    description:
+      'mrmr’s chats: communities fold open to their rooms, and inside one you swipe between rooms Pinterest style, the tab underline stretching and the strip gliding along on the UI thread. Tap the header for the group’s details; DMs tuck consecutive bubbles together.',
+    tags: ['pager', 'tabs', 'chat', 'keyboard', 'reanimated'],
+    icon: { kind: 'image', source: require('@/assets/icons/mrmr.png'), background: '#DC939F' },
+    preview: require('@/assets/previews/mrmr.png'),
+  },
+  {
     slug: 'district',
     app: 'District',
     title: 'Movie cards, showtimes & seat map',
