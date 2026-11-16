@@ -46,6 +46,8 @@ const BLUR_INTENSITY = 24;
  * (measured off ChatGPT: 216pt-tall glass → 220), then settles back on release.
  */
 const HELD_SCALE = 1.02;
+/** Seconds of finger travel to look ahead when placing the detent haptic (covers the hop to JS). */
+const HAPTIC_LEAD = 0.03;
 const SWELL = { duration: 170, easing: Easing.out(Easing.quad) };
 
 type Props = {
@@ -125,6 +127,18 @@ export function EffortSlider({
       'worklet';
       const x = Math.min(stops[2], Math.max(stops[0], e.x));
       pos.set(withSpring(x, { duration: 110, dampingRatio: 1 }));
+      // Detents sit halfway between stops: Instant --x-- Medium --x-- High.
+      // The haptic has to hop to JS, so judge the crossing by where the finger
+      // will be a moment from now; on a quick flick that keeps the tick on the
+      // midpoint instead of landing late, near the next stop.
+      const ahead = Math.min(stops[2], Math.max(stops[0], x + e.velocityX * HAPTIC_LEAD));
+      const half = (stops[2] - stops[0]) / 2;
+      const i = Math.round((ahead - stops[0]) / half);
+      if (i !== current.get()) {
+        current.set(i);
+        scheduleOnRN(stepHaptic);
+        scheduleOnRN(setStep, i);
+      }
     },
     onDeactivate: (e) => {
       'worklet';
@@ -133,8 +147,8 @@ export function EffortSlider({
       const i = Math.round((x - stops[0]) / half);
       if (i !== current.get()) {
         current.set(i);
-        scheduleOnRN(setStep, i);
         scheduleOnRN(stepHaptic);
+        scheduleOnRN(setStep, i);
       }
       pos.set(withSpring(stops[i], { duration: 380, dampingRatio: 0.72 }));
       scheduleOnRN(commit, i);
