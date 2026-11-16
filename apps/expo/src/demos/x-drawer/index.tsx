@@ -162,12 +162,15 @@ export function XDrawerScreen() {
           <Animated.View style={[styles.feed, { borderRadius: DISPLAY_CORNER_RADIUS }, feedStyle]}>
             <HomeFeed onAvatarPress={() => animateTo(true)} />
             <Animated.View pointerEvents="none" style={[styles.dim, dimStyle]} />
-            <Animated.View
-              pointerEvents="none"
-              style={[styles.edge, { borderRadius: DISPLAY_CORNER_RADIUS }, edgeStyle]}
-            />
             <CloseCatcher isOpen={isOpen} onClose={close} />
           </Animated.View>
+
+          {/* The edge line rides with the feed but sits outside its clipping
+              mask — inside it, the mask shaves the line off along the curves. */}
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.edge, { borderRadius: DISPLAY_CORNER_RADIUS }, feedStyle, edgeStyle]}
+          />
         </View>
       </GestureDetector>
     </View>
