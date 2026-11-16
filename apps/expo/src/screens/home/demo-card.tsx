@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AppIcon, ICON_TILT } from '@/components/app-icon';
+import { AppIcon, ICON_TILTS } from '@/components/app-icon';
 import { PressableScale } from '@/components/pressable-scale';
 import type { Demo } from '@/data/demos';
 import { colors, fonts, radius, spacing } from '@/theme';
@@ -10,7 +10,7 @@ import { PhoneMockup } from './phone-mockup';
 type DemoCardProps = {
   demo: Demo;
   width: number;
-  /** Position in the list — icons tilt right, left, right… down the page. */
+  /** Position in the list — picks this card's icon tilt. */
   index: number;
 };
 
@@ -21,7 +21,7 @@ export function DemoCard({ demo, width, index }: DemoCardProps) {
   return (
     <View style={styles.card}>
       <View style={styles.titleRow}>
-        <AppIcon icon={demo.icon} tilt={index % 2 === 0 ? ICON_TILT : -ICON_TILT} />
+        <AppIcon icon={demo.icon} tilt={ICON_TILTS[index % ICON_TILTS.length]} />
         <View style={styles.titles}>
           <Text style={styles.app}>{demo.app}</Text>
           <Text style={styles.title} numberOfLines={1}>
