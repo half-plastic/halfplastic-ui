@@ -5,6 +5,7 @@ import { BlinkitScreen } from './blinkit';
 import { ChatGPTScreen } from './chatgpt';
 import { DistrictScreen } from './district';
 import { MrmrScreen } from './mrmr';
+import { TenTenScreen } from './tenten';
 import { XDrawerScreen } from './x-drawer';
 
 /**
@@ -19,4 +20,5 @@ export const demoScreens: Record<string, ComponentType> = {
   blinkit: BlinkitScreen,
   district: DistrictScreen,
   mrmr: MrmrScreen,
+  tenten: TenTenScreen,
 };

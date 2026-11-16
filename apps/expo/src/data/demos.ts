@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { OpenAILogo } from '@/demos/chatgpt/openai-logo';
+import { TenTenLogo } from '@/demos/tenten/logo';
 import { XLogo } from '@/demos/x-drawer/x-logo';
 
 /** App-icon artwork: a logo centred on a solid tile, or a full-bleed image. */
@@ -39,6 +40,16 @@ export interface Demo {
  * `src/demos/registry.ts`; the website will read the same list later.
  */
 export const demos: Demo[] = [
+  {
+    slug: 'tenten',
+    app: 'ten ten',
+    title: 'Onboarding & profile',
+    description:
+      'ten ten’s sign-up: whole screens push in on a quick ease-out while the keyboard rises with them, every button riding on top of it. Dialogs pop out of the field you just filled, “an email has been sent” shrinks into the code prompt as you type, and “can’t find the mail?” counts down its resend. Then the walkie-talkie home (hold to talk) with your profile in a sheet: pin, silent mode, add by #pin and the danger zone.',
+    tags: ['onboarding', 'keyboard', 'dialog', 'otp', 'sheet', 'reanimated'],
+    icon: { kind: 'logo', Logo: TenTenLogo, scale: 0.46, background: '#FF0000', color: '#FFFFFF' },
+    preview: require('@/assets/previews/tenten.png'),
+  },
   {
     slug: 'mrmr',
     app: 'mrmr: local communities',
