@@ -6,6 +6,7 @@ import { Icon, type IconProps } from '@/components/icon';
 import { Avatar } from './avatar';
 import { SkeletonPost } from './skeleton-post';
 import { x } from './theme';
+import { XLogo } from './x-logo';
 
 const TABS = ['For you', 'Following', 'React Native'] as const;
 
@@ -38,9 +39,7 @@ export function HomeFeed({ onAvatarPress }: HomeFeedProps) {
             accessibilityLabel="Open menu">
             <Avatar size={34} />
           </Pressable>
-          <Text style={styles.logo} allowFontScaling={false}>
-            𝕏
-          </Text>
+          <XLogo size={23} color={x.text} />
           <View style={styles.pill} />
         </View>
 
@@ -99,11 +98,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-  },
-  logo: {
-    color: x.text,
-    fontSize: 26,
-    fontWeight: '600',
   },
   pill: {
     width: 62,

@@ -1,21 +1,32 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, {
+  cancelAnimation,
   Extrapolation,
   interpolate,
   ReduceMotion,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
+  withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { DISPLAY_CORNER_RADIUS } from '@/utils/display-corner-radius';
 import { DrawerMenu } from './drawer-menu';
 import { HomeFeed } from './home-feed';
-import { DRAWER_PARALLAX, DRAWER_RATIO, DRAWER_SPRING, x } from './theme';
+import {
+  DRAWER_RATIO,
+  DRAWER_SHIFT,
+  DRAWER_SPRING,
+  DRAWER_TIMING,
+  FEED_DIM_OPACITY,
+  x,
+} from './theme';
 
 /** A flick faster than this commits in its direction, whatever the distance. */
 const FLICK_VELOCITY = 500;
@@ -26,45 +37,61 @@ const OVERDRAG_RESISTANCE = 0.12;
  * X drawer.
  *
  * The feed is one card with the screen's own corner radius, so at rest its
- * rounding sits exactly under the display's and nothing shows. Pull it right
- * and the corners appear, a light wash settles over it, and the menu slides
- * in underneath from a little behind its final spot.
+ * rounding sits exactly under the display's and nothing shows. Push it
+ * aside and the corners appear, a gray layer dims it, and the menu — which
+ * hardly moves — fades up from black underneath.
  *
- * One shared value — the feed's x offset — drives everything, on the UI thread.
+ * One shared value (the feed's x offset) drives everything on the UI thread;
+ * React doesn't re-render this screen while the drawer moves.
  */
 export function XDrawerScreen() {
   const { width } = useWindowDimensions();
   const drawerWidth = Math.round(width * DRAWER_RATIO);
 
   const offset = useSharedValue(0);
-  const dragStart = useSharedValue(0);
-  const [open, setOpen] = useState(false);
+  const dragOrigin = useSharedValue(0);
+  const isOpen = useSharedValue(false);
 
-  const settle = useCallback(
-    (toOpen: boolean, velocity = 0) => {
-      'worklet';
-      offset.set(
-        withSpring(toOpen ? drawerWidth : 0, {
-          ...DRAWER_SPRING,
-          velocity,
-          reduceMotion: ReduceMotion.System,
-        }),
-      );
-      scheduleOnRN(setOpen, toOpen);
-    },
-    [drawerWidth, offset],
-  );
+  // Tapped: exponential ease-out, fastest at the very first frame.
+  const animateTo = (open: boolean) => {
+    'worklet';
+    isOpen.set(open);
+    offset.set(
+      withTiming(open ? drawerWidth : 0, { ...DRAWER_TIMING, reduceMotion: ReduceMotion.System }),
+    );
+  };
+
+  // Released: critically damped spring that keeps the finger's velocity.
+  const releaseTo = (open: boolean, velocity: number) => {
+    'worklet';
+    isOpen.set(open);
+    offset.set(
+      withSpring(open ? drawerWidth : 0, {
+        ...DRAWER_SPRING,
+        velocity,
+        reduceMotion: ReduceMotion.System,
+      }),
+    );
+  };
+
+  const close = () => {
+    'worklet';
+    animateTo(false);
+  };
 
   const pan = usePanGesture({
     activeOffsetX: [-12, 12],
     failOffsetY: [-14, 14],
-    onActivate: () => {
+    onActivate: (e) => {
       'worklet';
-      dragStart.set(offset.get());
+      // Catch the drawer wherever it is, and subtract the slop the finger
+      // travelled before activation so the feed doesn't jump.
+      cancelAnimation(offset);
+      dragOrigin.set(offset.get() - e.translationX);
     },
     onUpdate: (e) => {
       'worklet';
-      const next = dragStart.get() + e.translationX;
+      const next = dragOrigin.get() + e.translationX;
       if (next > drawerWidth) {
         offset.set(drawerWidth + (next - drawerWidth) * OVERDRAG_RESISTANCE);
       } else {
@@ -73,17 +100,9 @@ export function XDrawerScreen() {
     },
     onDeactivate: (e) => {
       'worklet';
-      const toOpen =
+      const open =
         Math.abs(e.velocityX) > FLICK_VELOCITY ? e.velocityX > 0 : offset.get() > drawerWidth / 2;
-      settle(toOpen, e.velocityX);
-    },
-  });
-
-  // While open, a tap anywhere on the visible strip of feed closes it.
-  const closeTap = useTapGesture({
-    onActivate: () => {
-      'worklet';
-      settle(false);
+      releaseTo(open, e.velocityX);
     },
   });
 
@@ -91,39 +110,88 @@ export function XDrawerScreen() {
     transform: [{ translateX: offset.get() }],
   }));
 
-  const washStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(offset.get(), [0, drawerWidth], [0, 1], Extrapolation.CLAMP),
+  const dimStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      offset.get(),
+      [0, drawerWidth],
+      [0, FEED_DIM_OPACITY],
+      Extrapolation.CLAMP,
+    ),
   }));
 
-  const drawerStyle = useAnimatedStyle(() => {
-    const progress = interpolate(offset.get(), [0, drawerWidth], [0, 1], Extrapolation.CLAMP);
-    return {
-      opacity: interpolate(progress, [0, 1], [0.25, 1]),
-      transform: [{ translateX: (progress - 1) * drawerWidth * DRAWER_PARALLAX }],
-    };
-  });
+  // Fade the menu by fading a black sheet off it rather than animating the
+  // menu's own opacity — one layer to blend instead of an offscreen group.
+  const menuShadeStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(offset.get(), [0, drawerWidth], [1, 0], Extrapolation.CLAMP),
+  }));
+
+  const menuStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateX: interpolate(
+          offset.get(),
+          [0, drawerWidth],
+          [-DRAWER_SHIFT, 0],
+          Extrapolation.CLAMP,
+        ),
+      },
+    ],
+  }));
 
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
       <GestureDetector gesture={pan}>
         <View style={styles.root}>
-          <Animated.View style={[styles.drawer, drawerStyle]}>
+          <Animated.View style={[StyleSheet.absoluteFill, menuStyle]}>
             <DrawerMenu width={drawerWidth} />
           </Animated.View>
+          <Animated.View pointerEvents="none" style={[styles.menuShade, menuShadeStyle]} />
 
           <Animated.View style={[styles.feed, { borderRadius: DISPLAY_CORNER_RADIUS }, feedStyle]}>
-            <HomeFeed onAvatarPress={() => settle(true)} />
-            <Animated.View pointerEvents="none" style={[styles.wash, washStyle]} />
-            {open ? (
-              <GestureDetector gesture={closeTap}>
-                <View style={StyleSheet.absoluteFill} accessibilityLabel="Close menu" />
-              </GestureDetector>
-            ) : null}
+            <HomeFeed onAvatarPress={() => animateTo(true)} />
+            <Animated.View pointerEvents="none" style={[styles.dim, dimStyle]} />
+            <CloseCatcher isOpen={isOpen} onClose={close} />
           </Animated.View>
         </View>
       </GestureDetector>
     </View>
+  );
+}
+
+/**
+ * While open, a tap on the visible strip of feed closes the drawer. Lives in
+ * its own component so flipping it on and off re-renders only this.
+ */
+function CloseCatcher({
+  isOpen,
+  onClose,
+}: {
+  isOpen: SharedValue<boolean>;
+  /** A worklet — runs on the UI thread straight from the tap. */
+  onClose: () => void;
+}) {
+  const [active, setActive] = useState(false);
+
+  useAnimatedReaction(
+    () => isOpen.get(),
+    (open, prev) => {
+      if (open !== prev) scheduleOnRN(setActive, open);
+    },
+  );
+
+  const tap = useTapGesture({
+    onActivate: () => {
+      'worklet';
+      onClose();
+    },
+  });
+
+  if (!active) return null;
+  return (
+    <GestureDetector gesture={tap}>
+      <View style={StyleSheet.absoluteFill} accessibilityLabel="Close menu" />
+    </GestureDetector>
   );
 }
 
@@ -132,8 +200,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: x.background,
   },
-  drawer: {
+  menuShade: {
     ...StyleSheet.absoluteFill,
+    backgroundColor: x.background,
   },
   feed: {
     flex: 1,
@@ -141,8 +210,8 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     backgroundColor: x.background,
   },
-  wash: {
+  dim: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: x.feedWash,
+    backgroundColor: x.feedDim,
   },
 });

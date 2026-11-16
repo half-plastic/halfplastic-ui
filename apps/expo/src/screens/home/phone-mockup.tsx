@@ -61,13 +61,11 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#3A3A3A',
-    shadowColor: '#000',
-    shadowOpacity: 0.35,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 14,
+    borderWidth: 1.5,
+    borderColor: '#2A2A29',
+    // boxShadow is drawn once into its own layer; the legacy shadow* props
+    // re-render a path-less shadow every frame while the screen transitions.
+    boxShadow: '0 14px 28px rgba(0, 0, 0, 0.28)',
   },
   screen: {
     overflow: 'hidden',

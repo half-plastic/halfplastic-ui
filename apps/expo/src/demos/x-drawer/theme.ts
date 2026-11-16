@@ -1,22 +1,48 @@
+import { Easing } from 'react-native-reanimated';
+
 /** Palette and measurements for the X drawer demo — kept local so the folder copies out cleanly. */
 export const x = {
   background: '#000000',
-  skeleton: '#1A1A1A',
+  skeleton: '#171717',
   separator: '#202327',
   text: '#E7E9EA',
   textSecondary: '#71767B',
   blue: '#1D9BF0',
   avatarRing: '#2A2A2A',
-  avatarDot: '#E8000B',
-  /** Wash laid over the feed while it's pushed aside. */
-  feedWash: 'rgba(255,255,255,0.11)',
+  avatarDot: '#E7000B',
+  /**
+   * Dims the feed while it's pushed aside. Solved from the real app's pixels:
+   * red 231→115, blue 240→119, black 0→23 all fit a #262626 layer at 60%.
+   */
+  feedDim: '#262626',
 } as const;
 
 /** Fraction of the screen the drawer takes; the feed keeps the rest. */
-export const DRAWER_RATIO = 0.86;
+export const DRAWER_RATIO = 0.856;
 
-/** How far behind the drawer starts — it travels this fraction of its width. */
-export const DRAWER_PARALLAX = 0.28;
+/** Max opacity of the dimming layer over the feed when fully open. */
+export const FEED_DIM_OPACITY = 0.6;
 
-/** No finger: settle without overshoot. Finger: same spring, carrying its velocity. */
-export const DRAWER_SPRING = { duration: 380, dampingRatio: 1, overshootClamping: true } as const;
+/**
+ * The menu barely moves — it mostly fades up in place. Measured ~3pt of
+ * travel by 35% open in the reference, so a few points total.
+ */
+export const DRAWER_SHIFT = 10;
+
+/**
+ * Tap to open/close: a pure exponential ease-out. The reference covers 50% in
+ * ~65ms, 92% by 200ms and lands at ~350ms — fastest at the start, no
+ * ramp-up. expo-out over 550ms traces the same curve (τ ≈ 80ms).
+ */
+export const DRAWER_TIMING = { duration: 550, easing: Easing.out(Easing.exp) } as const;
+
+/**
+ * Release after a drag: critically damped (damping = 2√stiffness) so it
+ * carries the finger's velocity and never overshoots past the edge.
+ */
+export const DRAWER_SPRING = {
+  mass: 1,
+  stiffness: 260,
+  damping: 2 * Math.sqrt(260),
+  overshootClamping: true,
+} as const;

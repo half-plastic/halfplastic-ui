@@ -108,7 +108,7 @@ export function FloatingHomeButton() {
         accessibilityLabel="Back to all animations">
         <GlassSurface
           style={styles.button}
-          tintColor="rgba(61,214,240,0.55)"
+          tintColor="rgba(61,214,240,0.7)"
           fallbackColor={colors.accent}
           interactive>
           <Icon sf="house.fill" ion="home" size={22} color="#FFFFFF" weight="semibold" />
@@ -126,10 +126,8 @@ const styles = StyleSheet.create({
     width: SIZE,
     height: SIZE,
     zIndex: 1000,
-    shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
+    // No iOS shadow: liquid glass carries its own depth, and a shadow under a
+    // view whose pixels change every frame is re-rasterised every frame.
     elevation: 10,
   },
   button: {

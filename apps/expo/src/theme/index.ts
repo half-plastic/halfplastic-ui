@@ -12,7 +12,7 @@ export const colors = {
   text: '#F5F5F2',
   textSecondary: '#8E8E8A',
   /** Card stage behind each preview — warm off-white, like a photo backdrop. */
-  stage: '#F8F8F0',
+  stage: '#FEFFF3',
   accent: '#3DD6F0',
   accentDim: 'rgba(61,214,240,0.16)',
   onAccent: '#04222A',
@@ -35,8 +35,7 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  icon: 14,
-  card: 30,
+  card: 33,
   pill: 999,
 } as const;
 
