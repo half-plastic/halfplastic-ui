@@ -11,8 +11,6 @@ import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
-  withSequence,
   withSpring,
   withTiming,
   type SharedValue,
@@ -42,13 +40,11 @@ const BAND_H = TRACK_H + 150 + KEY_OVERLAP;
 const BAND_FADE_TOP = 80;
 const BAND_FADE_BOTTOM = 26;
 /**
- * Liquid glass press: touching the slider squishes the whole thing to ~98% (measured off
- * ChatGPT: 220pt-tall glass → 216). It relaxes back to full size while the finger is
- * moving quickly and settles in again when it slows or stops, then springs back on release.
+ * Liquid glass touch: while a finger is on the slider the whole thing swells ~2%
+ * (measured off ChatGPT: 216pt-tall glass → 220), then settles back on release.
  */
-const PRESSED_SCALE = 0.982;
-const FAST_DRAG = 260; // pt/s; faster than this and the glass un-squishes
-const SQUISH = { duration: 170, easing: Easing.out(Easing.quad) };
+const HELD_SCALE = 1.02;
+const SWELL = { duration: 170, easing: Easing.out(Easing.quad) };
 
 type Props = {
   open: boolean;
@@ -92,7 +88,7 @@ export function EffortSlider({
   const label = dragLabel ?? effort;
   const pos = useSharedValue(stops[index]);
   const current = useSharedValue(index);
-  const squish = useSharedValue(1);
+  const swell = useSharedValue(1);
 
   useEffect(() => {
     if (open) {
@@ -121,25 +117,12 @@ export function EffortSlider({
       'worklet';
       const x = Math.min(stops[2], Math.max(stops[0], e.x));
       pos.set(withSpring(x, { duration: 160, dampingRatio: 1 }));
-      squish.set(withTiming(PRESSED_SCALE, SQUISH));
+      swell.set(withTiming(HELD_SCALE, SWELL));
     },
     onUpdate: (e) => {
       'worklet';
       const x = Math.min(stops[2], Math.max(stops[0], e.x));
       pos.set(withSpring(x, { duration: 110, dampingRatio: 1 }));
-      if (Math.abs(e.velocityX) > FAST_DRAG) {
-        // Relax while moving; if the moves stop coming, settle back in shortly after.
-        squish.set(withSequence(withTiming(1, SQUISH), withDelay(120, withTiming(PRESSED_SCALE, SQUISH))));
-      } else if (squish.get() > PRESSED_SCALE + 0.001) {
-        squish.set(withTiming(PRESSED_SCALE, SQUISH));
-      }
-      const half = (stops[2] - stops[0]) / 2;
-      const i = Math.round((x - stops[0]) / half);
-      if (i !== current.get()) {
-        current.set(i);
-        scheduleOnRN(setStep, i);
-        scheduleOnRN(stepHaptic);
-      }
     },
     onDeactivate: (e) => {
       'worklet';
@@ -156,7 +139,7 @@ export function EffortSlider({
     },
     onFinalize: () => {
       'worklet';
-      squish.set(withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) }));
+      swell.set(withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) }));
     },
   });
 
@@ -178,7 +161,7 @@ export function EffortSlider({
       transform: [
         { translateX: gaugeDX * (1 - s) },
         { translateY: -12 * (1 - s) },
-        { scale: interpolate(s, [0, 1], [0.12, 1]) * squish.get() },
+        { scale: interpolate(s, [0, 1], [0.12, 1]) * swell.get() },
       ],
     };
   });

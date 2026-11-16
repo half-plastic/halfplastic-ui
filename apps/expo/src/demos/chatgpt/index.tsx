@@ -19,7 +19,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { OverKeyboardView, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import { OverKeyboardView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Composer } from './composer';
@@ -29,6 +29,7 @@ import { MessageFlight, type Flight } from './message-flight';
 import { AssistantMessage, UserBubble } from './messages';
 import { gpt, metrics, type Effort } from './theme';
 import { useChat } from './use-chat';
+import { useKeyboardMotion } from './use-keyboard-motion';
 
 const C = metrics.composer;
 /** Gap between the header buttons and the top of the newest user message. */
@@ -69,11 +70,8 @@ export function ChatGPTScreen() {
   const [viewport, setViewport] = useState(H);
   const pendingScroll = useRef<string | null>(null);
 
-  /* keyboard → composer progress, frame-synced with the system keyboard animation */
-  const keyboardAnim = useReanimatedKeyboardAnimation();
-  // The library reports height as a negative translateY on iOS; we want points above the bottom.
-  const keyboardHeight = useDerivedValue(() => Math.abs(keyboardAnim.height.get()));
-  const progress = keyboardAnim.progress;
+  /* keyboard → composer progress, synced with the system keyboard animation */
+  const { height: keyboardHeight, progress } = useKeyboardMotion();
   const sliderShown = useSharedValue(0);
   const veil = useDerivedValue(() => sliderShown.get() * 0.55);
 
