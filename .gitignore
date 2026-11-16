@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+*.log
+.env*.local
+
+# Reference material for studying interactions — not redistributable
+make-it-animated/
+rnmotion.txt
