@@ -24,13 +24,6 @@ const SIDE_MARGIN = 20;
 const SCROLL_TOP_THRESHOLD = 400;
 const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
 
-/**
- * TEMPORARY layout aid: repeat the demo list this many times so the page can
- * be judged with several cards. Set to 1 (or delete) once there are real demos.
- */
-const LAYOUT_PREVIEW_REPEAT = 3;
-const listItems: Demo[] = Array.from({ length: LAYOUT_PREVIEW_REPEAT }, () => demos).flat();
-
 export function Home() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -61,8 +54,8 @@ export function Home() {
 
       <Animated.FlatList
         ref={listRef}
-        data={listItems}
-        keyExtractor={(d, i) => `${d.slug}-${i}`}
+        data={demos}
+        keyExtractor={(d) => d.slug}
         renderItem={({ item, index }) => <DemoCard demo={item} width={cardWidth} index={index} />}
         onScroll={onScroll}
         scrollEventThrottle={16}
