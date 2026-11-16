@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import type { DemoIcon } from '@/data/demos';
@@ -52,7 +53,11 @@ export function AppIcon({ icon, size = 46, tilt = '0deg' }: AppIconProps) {
             backgroundColor: icon.background,
           },
         ]}>
-        <icon.Logo size={inner * icon.scale} color={icon.color} />
+        {icon.kind === 'logo' ? (
+          <icon.Logo size={inner * icon.scale} color={icon.color} />
+        ) : (
+          <Image source={icon.source} style={StyleSheet.absoluteFill} contentFit="cover" />
+        )}
       </View>
     </View>
   );
