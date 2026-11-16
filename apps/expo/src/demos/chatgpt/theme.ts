@@ -25,7 +25,7 @@ export const gpt = {
 export const metrics = {
   side: 16,
   headerButton: 44,
-  headerTop: 3, // gap between the safe area and the header buttons
+  headerTop: 0, // header buttons sit right at the safe area top
   composer: {
     collapsedInset: 34,
     expandedInset: 12,
@@ -34,8 +34,11 @@ export const metrics = {
     expandedHeight: 90,
     radius: 24,
     /** Composer bottom sits this far above the keyboard when it's up. */
-    keyboardGap: 14,
+    keyboardGap: 12,
     button: 32,
+    /** Toolbar icon centres, measured from the composer's right edge on a 402pt-wide screen. */
+    gaugeFromRight: 123,
+    micFromRight: 75,
     lineHeight: 22,
     maxLines: 6,
   },

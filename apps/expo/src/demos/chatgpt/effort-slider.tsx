@@ -177,7 +177,7 @@ export function EffortSlider({
   });
 
   // Where the gauge sits, so the track can grow out of it and shrink back in.
-  const gaugeDX = W - metrics.composer.expandedInset - 119 - W / 2;
+  const gaugeDX = W - metrics.composer.expandedInset - metrics.composer.gaugeFromRight - W / 2;
 
   const placement = useAnimatedStyle(() => ({
     bottom: keyboardHeight.get() + 1,

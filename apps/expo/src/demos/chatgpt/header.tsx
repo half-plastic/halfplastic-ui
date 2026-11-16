@@ -18,7 +18,9 @@ const SEG_H = 48;
 const SEG_INSET = 4;
 /** The top fade ends just above where a new message comes to rest, so it never shades the bubble. */
 const FADE_END = metrics.headerTop + metrics.headerButton + 18;
-const SEG_HALF = (SEG_W - SEG_INSET * 2) / 2;
+/** The selected pill is a little under half the track; it sits flush left (Chat) or flush right (Work). */
+const SEG_PILL = 71;
+const SEG_TRAVEL = SEG_W - SEG_INSET * 2 - SEG_PILL;
 
 type Props = {
   /** A conversation has started: the mode switch and memory pill go, the actions pill comes. */
@@ -37,7 +39,7 @@ export function Header({ inChat, onNewChat }: Props) {
   const indicator = useAnimatedStyle(() => ({
     transform: [
       {
-        translateX: withSpring(mode === 'chat' ? 0 : SEG_HALF, { duration: 380, dampingRatio: 0.82 }),
+        translateX: withSpring(mode === 'chat' ? 0 : SEG_TRAVEL, { duration: 380, dampingRatio: 0.82 }),
       },
     ],
   }));
@@ -71,7 +73,7 @@ export function Header({ inChat, onNewChat }: Props) {
 
       <View pointerEvents="box-none" style={styles.bar}>
         <GlassCircle size={metrics.headerButton} onPress={tap} label="Open sidebar">
-          <MenuIcon size={21} />
+          <MenuIcon size={20} />
         </GlassCircle>
 
         <Animated.View
@@ -80,10 +82,10 @@ export function Header({ inChat, onNewChat }: Props) {
           <GlassPanel style={styles.segment} interactive>
             <Animated.View style={[styles.indicator, indicator]} />
             <View style={styles.segmentRow}>
-              <Pressable accessibilityRole="tab" onPress={() => pick('chat')} style={styles.segmentItem}>
+              <Pressable accessibilityRole="tab" onPress={() => pick('chat')} style={[styles.segmentItem, styles.segmentLeft]}>
                 <Text style={styles.segmentText}>Chat</Text>
               </Pressable>
-              <Pressable accessibilityRole="tab" onPress={() => pick('work')} style={styles.segmentItem}>
+              <Pressable accessibilityRole="tab" onPress={() => pick('work')} style={[styles.segmentItem, styles.segmentRight]}>
                 <Text style={styles.segmentText}>Work</Text>
               </Pressable>
             </View>
@@ -94,9 +96,9 @@ export function Header({ inChat, onNewChat }: Props) {
       </View>
 
       <Animated.View pointerEvents="none" style={[styles.memory, memory]}>
-        <MemoryIcon size={15} />
+        <MemoryIcon size={13} />
         <Text style={styles.memoryText}>Memory off</Text>
-        <Icon sf="info.circle" ion="information-circle-outline" size={17} color={gpt.memoryInfo} />
+        <Icon sf="info.circle" ion="information-circle-outline" size={15.5} color={gpt.memoryInfo} />
       </Animated.View>
     </View>
   );
@@ -137,38 +139,40 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: SEG_INSET,
     left: SEG_INSET,
-    width: SEG_HALF,
+    width: SEG_PILL,
     height: SEG_H - SEG_INSET * 2,
     borderRadius: (SEG_H - SEG_INSET * 2) / 2,
     backgroundColor: gpt.segmentSelected,
   },
   segmentRow: {
     ...StyleSheet.absoluteFill,
-    flexDirection: 'row',
-    paddingHorizontal: SEG_INSET,
   },
   segmentItem: {
-    flex: 1,
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: SEG_PILL,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  segmentLeft: { left: SEG_INSET },
+  segmentRight: { right: SEG_INSET },
   segmentText: {
     color: gpt.text,
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: '500',
-    letterSpacing: -0.2,
   },
   memory: {
     marginTop: 21,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
   },
   memoryText: {
     color: gpt.memory,
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '600',
-    marginRight: 2,
+    marginLeft: 8,
+    marginRight: 4,
   },
 });

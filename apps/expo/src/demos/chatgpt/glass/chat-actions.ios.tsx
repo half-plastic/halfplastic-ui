@@ -101,7 +101,7 @@ export function ChatActions({ expanded, onTemporaryChat, onNewChat, onMore }: Ch
         </ZStack>
       </Host>
       <Animated.View pointerEvents="none" style={[styles.circleIcon, circleIcon]}>
-        <TemporaryChatIcon size={25} />
+        <TemporaryChatIcon size={28} />
       </Animated.View>
     </View>
   );

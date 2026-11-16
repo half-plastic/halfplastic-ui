@@ -35,7 +35,7 @@ export function FlatChatActions({ expanded, onTemporaryChat, onNewChat, onMore }
       </Animated.View>
       <Animated.View style={[styles.circle, circle]} pointerEvents={expanded ? 'none' : 'auto'}>
         <Pressable accessibilityLabel="Temporary chat" onPress={onTemporaryChat} style={styles.slotCircle}>
-          <TemporaryChatIcon size={25} />
+          <TemporaryChatIcon size={28} />
         </Pressable>
       </Animated.View>
     </View>

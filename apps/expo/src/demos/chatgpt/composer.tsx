@@ -13,12 +13,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icon';
 
 import { GlassPanel } from './glass/glass-panel';
-import { GaugeIcon } from './icons';
+import { GaugeIcon, MicIcon, WaveformIcon } from './icons';
 import { gpt, metrics, type Effort } from './theme';
 
 const C = metrics.composer;
-/** Natural line height of 17pt SF Pro, which is what the input lays out with. */
-const LINE = 20.5;
+/** Natural line height of 17.5pt SF Pro, which is what the input lays out with. */
+const LINE = 21;
 const MAX_INPUT = LINE * C.maxLines;
 
 type Props = {
@@ -82,7 +82,7 @@ export function Composer({
   const input = useAnimatedStyle(() => {
     const p = progress.get();
     return {
-      left: interpolate(p, [0, 1], [49, 15]),
+      left: interpolate(p, [0, 1], [49, 17]),
       right: interpolate(p, [0, 1], [100, 15]),
       top: interpolate(p, [0, 1], [(C.collapsedHeight - LINE) / 2, 16]),
       height: LINE + extra.get() * p,
@@ -135,12 +135,12 @@ export function Composer({
           onPress={onEffortPress}
           hitSlop={6}
           style={styles.slot}>
-          <GaugeIcon size={27} effort={effort} />
+          <GaugeIcon size={29.5} effort={effort} />
         </Pressable>
       </Animated.View>
 
       <Pressable accessibilityLabel="Dictate" onPress={lightTap} hitSlop={6} style={styles.mic}>
-        <Icon sf="mic" ion="mic-outline" size={21} color={gpt.icon} />
+        <MicIcon size={26} />
       </Pressable>
 
       <Pressable
@@ -161,7 +161,7 @@ export function Composer({
 function ActionGlyph({ mode }: { mode: 'voice' | 'send' | 'stop' }) {
   if (mode === 'stop') return <View style={styles.stop} />;
   if (mode === 'send') return <Icon sf="arrow.up" ion="arrow-up" size={17} color="#FFFFFF" weight="bold" />;
-  return <Icon sf="waveform" ion="pulse" size={17} color="#FFFFFF" weight="medium" />;
+  return <WaveformIcon size={16} />;
 }
 
 const BTN = 36;
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     color: gpt.text,
-    fontSize: 17,
+    fontSize: 17.5,
     padding: 0,
     paddingTop: 0,
     paddingBottom: 0,
@@ -204,12 +204,12 @@ const styles = StyleSheet.create({
   },
   gauge: {
     position: 'absolute',
-    right: 119 - BTN / 2,
+    right: C.gaugeFromRight - BTN / 2,
     bottom: ROW_CENTER - BTN / 2,
   },
   mic: {
     position: 'absolute',
-    right: 72 - BTN / 2,
+    right: C.micFromRight - BTN / 2,
     bottom: ROW_CENTER - BTN / 2,
     width: BTN,
     height: BTN,

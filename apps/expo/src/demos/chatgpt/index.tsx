@@ -36,7 +36,7 @@ const C = metrics.composer;
 const MESSAGE_TOP_GAP = 22;
 /** Bottom of the "Memory off" line, below the header buttons. */
 const HEADER_ZONE = metrics.headerButton + 39;
-const WELCOME_LINE = 30;
+const WELCOME_LINE = 34;
 
 /**
  * ChatGPT's iOS composer and conversation, against canned hipster-ipsum
@@ -168,7 +168,7 @@ export function ChatGPTScreen() {
       </ScrollView>
 
       <Animated.Text pointerEvents="none" style={[styles.welcome, welcome]}>
-        Hey! Welcome back.
+        Ready when you are.
       </Animated.Text>
 
       <Animated.View pointerEvents="none" style={[styles.bottomFade, { height: bottomReserve + 30 }, bottomFade]}>
@@ -236,9 +236,8 @@ const styles = StyleSheet.create({
     right: 0,
     textAlign: 'center',
     color: gpt.text,
-    fontSize: 25,
+    fontSize: 29,
     lineHeight: WELCOME_LINE,
-    letterSpacing: -0.3,
   },
   bottomFade: {
     position: 'absolute',
