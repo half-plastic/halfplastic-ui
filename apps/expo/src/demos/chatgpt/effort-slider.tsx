@@ -34,7 +34,7 @@ const DOT = 11;
 const DOT_INSET = PAD + FILL_H / 2; // first/last dot centre from the track edge
 const GLOW = 70;
 /** How far the blur band reaches down over the keyboard: past the suggestion bar, fading out around the middle of the first row of keys. */
-const KEY_OVERLAP = 80;
+const KEY_OVERLAP = 86;
 const BAND_H = TRACK_H + 150 + KEY_OVERLAP;
 const BAND_FADE_TOP = 80;
 const BAND_FADE_BOTTOM = 26;
