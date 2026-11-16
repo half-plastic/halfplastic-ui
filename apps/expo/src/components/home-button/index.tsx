@@ -1,12 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { StyleSheet, useWindowDimensions } from 'react-native';
-import {
-  GestureDetector,
-  useCompetingGestures,
-  usePanGesture,
-  useTapGesture,
-} from 'react-native-gesture-handler';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -16,11 +11,9 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { colors } from '@/theme';
-import { GlassSurface } from './glass-surface';
-import { Icon } from './icon';
+import { GlassHomeButton } from './glass-button';
 
-const SIZE = 54;
+const SIZE = 58;
 const EDGE = 14;
 const SNAP = { duration: 450, dampingRatio: 0.78 } as const;
 
@@ -36,6 +29,10 @@ function snapHaptic() {
 /**
  * The way out of a full-screen demo. Sits above everything, can be dragged
  * out of the way, and snaps to the nearest side so it never parks on content.
+ *
+ * The tap and its press feedback belong to the button itself (native liquid
+ * glass on iOS 26+); this wrapper only adds the drag. Once the pan activates
+ * it cancels the button's touch, so a drag never also counts as a tap.
  */
 export function FloatingHomeButton() {
   const { width, height } = useWindowDimensions();
@@ -48,22 +45,22 @@ export function FloatingHomeButton() {
 
   const x = useSharedValue(rightX);
   const y = useSharedValue(height * 0.64);
-  const startX = useSharedValue(0);
-  const startY = useSharedValue(0);
-  const scale = useSharedValue(1);
+  const originX = useSharedValue(0);
+  const originY = useSharedValue(0);
+  const lift = useSharedValue(1);
 
   const pan = usePanGesture({
-    minDistance: 4,
-    onActivate: () => {
+    minDistance: 6,
+    onActivate: (e) => {
       'worklet';
-      startX.set(x.get());
-      startY.set(y.get());
-      scale.set(withTiming(1.08, { duration: 150 }));
+      originX.set(x.get() - e.translationX);
+      originY.set(y.get() - e.translationY);
+      lift.set(withTiming(1.1, { duration: 160 }));
     },
     onUpdate: (e) => {
       'worklet';
-      x.set(startX.get() + e.translationX);
-      y.set(startY.get() + e.translationY);
+      x.set(originX.get() + e.translationX);
+      y.set(originY.get() + e.translationY);
     },
     onDeactivate: (e) => {
       'worklet';
@@ -74,45 +71,19 @@ export function FloatingHomeButton() {
       const targetY = Math.min(maxY, Math.max(minY, projectedY));
       x.set(withSpring(targetX, { ...SNAP, velocity: e.velocityX }));
       y.set(withSpring(targetY, { ...SNAP, velocity: e.velocityY }));
-      scale.set(withTiming(1, { duration: 200 }));
+      lift.set(withTiming(1, { duration: 220 }));
       scheduleOnRN(snapHaptic);
     },
   });
 
-  const tap = useTapGesture({
-    onBegin: () => {
-      'worklet';
-      scale.set(withTiming(0.9, { duration: 120 }));
-    },
-    onActivate: () => {
-      'worklet';
-      scheduleOnRN(goHome);
-    },
-    onFinalize: () => {
-      'worklet';
-      scale.set(withTiming(1, { duration: 180 }));
-    },
-  });
-
-  const gesture = useCompetingGestures(pan, tap);
-
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: scale.get() }],
+    transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: lift.get() }],
   }));
 
   return (
-    <GestureDetector gesture={gesture}>
-      <Animated.View
-        style={[styles.container, animatedStyle]}
-        accessibilityRole="button"
-        accessibilityLabel="Back to all animations">
-        <GlassSurface
-          style={styles.button}
-          tintColor="rgba(61,214,240,0.7)"
-          fallbackColor={colors.accent}
-          interactive>
-          <Icon sf="house.fill" ion="home" size={22} color="#FFFFFF" weight="semibold" />
-        </GlassSurface>
+    <GestureDetector gesture={pan}>
+      <Animated.View style={[styles.container, animatedStyle]}>
+        <GlassHomeButton size={SIZE} onPress={goHome} />
       </Animated.View>
     </GestureDetector>
   );
@@ -126,13 +97,5 @@ const styles = StyleSheet.create({
     width: SIZE,
     height: SIZE,
     zIndex: 1000,
-    // No iOS shadow: liquid glass carries its own depth, and a shadow under a
-    // view whose pixels change every frame is re-rasterised every frame.
-    elevation: 10,
-  },
-  button: {
-    width: SIZE,
-    height: SIZE,
-    borderRadius: SIZE / 2,
   },
 });
