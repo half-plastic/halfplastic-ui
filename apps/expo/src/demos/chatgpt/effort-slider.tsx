@@ -35,10 +35,27 @@ const DOT = 11;
 const DOT_INSET = PAD + FILL_H / 2; // first/last dot centre from the track edge
 const GLOW = 70;
 /** How far the blur band reaches down over the keyboard: past the suggestion bar, fading out around the middle of the first row of keys. */
-const KEY_OVERLAP = 98;
+const KEY_OVERLAP = 116;
 const BAND_H = TRACK_H + 150 + KEY_OVERLAP;
 const BAND_FADE_TOP = 80;
-const BAND_FADE_BOTTOM = 26;
+const BAND_FADE_BOTTOM = 56;
+/**
+ * Mask stops for the band: a quick linear fade in at the top, then a long eased
+ * (smoothstep) fade out at the bottom so the blur melts into the keys with no
+ * visible edge.
+ */
+const BAND_MASK = (() => {
+  const colors: string[] = ['rgba(0,0,0,0)', '#000000'];
+  const locations: number[] = [0, BAND_FADE_TOP / BAND_H];
+  const steps = 8;
+  for (let k = 0; k <= steps; k++) {
+    const t = k / steps;
+    const alpha = 1 - t * t * (3 - 2 * t);
+    colors.push(`rgba(0,0,0,${alpha.toFixed(3)})`);
+    locations.push(1 - (BAND_FADE_BOTTOM * (1 - t)) / BAND_H);
+  }
+  return { colors: colors as [string, string, ...string[]], locations: locations as [number, number, ...number[]] };
+})();
 /** Soft enough that the keys stay readable as shapes, like the original. */
 const BLUR_INTENSITY = 24;
 /**
@@ -216,8 +233,8 @@ export function EffortSlider({
           style={StyleSheet.absoluteFill}
           maskElement={
             <LinearGradient
-              colors={['rgba(0,0,0,0)', '#000000', '#000000', 'rgba(0,0,0,0)']}
-              locations={[0, BAND_FADE_TOP / BAND_H, 1 - BAND_FADE_BOTTOM / BAND_H, 1]}
+              colors={BAND_MASK.colors}
+              locations={BAND_MASK.locations}
               style={StyleSheet.absoluteFill}
             />
           }>
