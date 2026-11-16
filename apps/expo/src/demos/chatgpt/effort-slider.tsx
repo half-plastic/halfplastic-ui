@@ -39,6 +39,8 @@ const KEY_OVERLAP = 98;
 const BAND_H = TRACK_H + 150 + KEY_OVERLAP;
 const BAND_FADE_TOP = 80;
 const BAND_FADE_BOTTOM = 26;
+/** Soft enough that the keys stay readable as shapes, like the original. */
+const BLUR_INTENSITY = 24;
 /**
  * Liquid glass touch: while a finger is on the slider the whole thing swells ~2%
  * (measured off ChatGPT: 216pt-tall glass → 220), then settles back on release.
@@ -180,7 +182,7 @@ export function EffortSlider({
   }));
 
   const blurProps = useAnimatedProps(() => ({
-    intensity: interpolate(shown.get(), [0, 1], [0, 38]),
+    intensity: interpolate(shown.get(), [0, 1], [0, BLUR_INTENSITY]),
   }));
   const blurStyle = useAnimatedStyle(() => ({
     opacity: interpolate(shown.get(), [0, 0.3], [0, 1], 'clamp'),
