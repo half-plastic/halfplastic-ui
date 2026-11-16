@@ -11,6 +11,8 @@ import { colors } from '@/theme';
 const CORNER_RATIO = 0.31;
 /** Cream rim as a fraction of the tile's side — measured 4.3% on the reference icon. */
 const RIM_RATIO = 0.043;
+/** Slight clockwise tilt — matched to the reference by measuring both with the same edge fit. */
+const TILT = '2.35deg';
 
 type AppIconProps = {
   icon: DemoIcon;
@@ -24,7 +26,11 @@ export function AppIcon({ icon, size = 46 }: AppIconProps) {
   const inner = size - rim * 2;
 
   return (
-    <View style={[styles.rim, { width: size, height: size, borderRadius: radius }]}>
+    <View
+      style={[
+        styles.rim,
+        { width: size, height: size, borderRadius: radius, transform: [{ rotate: TILT }] },
+      ]}>
       <View
         style={[
           styles.tile,
