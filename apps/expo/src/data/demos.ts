@@ -2,7 +2,6 @@ import type { ImageSource } from 'expo-image';
 import type { ComponentType } from 'react';
 import type { ColorValue } from 'react-native';
 
-import { BlinkitLogo } from '@/demos/blinkit/blinkit-logo';
 import { OpenAILogo } from '@/demos/chatgpt/openai-logo';
 import { XLogo } from '@/demos/x-drawer/x-logo';
 
@@ -41,13 +40,23 @@ export interface Demo {
  */
 export const demos: Demo[] = [
   {
+    slug: 'district',
+    app: 'District',
+    title: 'Movie cards, showtimes & seat map',
+    description:
+      'District’s movie booking (same team as Blinkit): movie cards that zoom out of the poster and play the trailer, snap to full screen as you scroll, then a language sheet, showtimes, and a pinch-to-zoom seat map with a mini-map.',
+    tags: ['shared element', 'pager', 'video', 'pinch zoom', 'liquid glass'],
+    icon: { kind: 'image', source: require('@/assets/icons/district.png'), background: '#7A34D6' },
+    preview: require('@/assets/previews/district.png'),
+  },
+  {
     slug: 'blinkit',
     app: 'Blinkit',
     title: 'Category browsing & product cards',
     description:
       'Blinkit’s category flow: a pinned search over the categories grid, a listing pushed like a native screen, and product cards that zoom out of the tapped tile, swipe side to side, and snap to fill the screen (corners landing under the display’s) once you scroll into them.',
     tags: ['shared element', 'pager', 'liquid glass', 'scroll'],
-    icon: { kind: 'logo', Logo: BlinkitLogo, scale: 0.8, background: '#F8CB46', color: '#000000' },
+    icon: { kind: 'image', source: require('@/assets/icons/blinkit.png'), background: '#FFE141' },
     preview: require('@/assets/previews/blinkit.png'),
   },
   {
