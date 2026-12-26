@@ -4,4 +4,4 @@
  * engines, the sitemap and the picture shown with shared links are made from it.
  * SITE_URL in the environment goes before it.
  */
-export const siteUrl = process.env.SITE_URL || 'https://halfplastic-ui.example';
+export const siteUrl = process.env.SITE_URL || 'https://halfplastic.vercel.app';

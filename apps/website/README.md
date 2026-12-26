@@ -19,6 +19,10 @@ npm run dev       # http://localhost:4321
 | `npm run preview` | Serves `dist/` to look at it |
 | `npm run check` | Type check |
 
+The site is at https://halfplastic.vercel.app. `npm run deploy` builds it and puts it there; it needs the Vercel CLI and access to the project. Pushing to GitHub doesn't deploy it.
+
+While the repo is private, `public/vercel.json` asks search engines not to list the site. Take the `X-Robots-Tag` entry out when it goes public.
+
 `dist/` can go on any static host. Set the address of the site in `site.config.mjs`, or in the environment variable `SITE_URL` when building. An address with a path (`https://name.github.io/halfplastic-ui`) works too. Files in `_astro/` have a hash in their name and can be cached for good.
 
 ## Where things come from

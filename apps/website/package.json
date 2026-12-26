@@ -11,7 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "precheck": "npm run prepare-data",
-    "check": "astro check"
+    "check": "astro check",
+    "deploy": "npm run build && cd dist && vercel link --yes --project halfplastic && vercel deploy --prod --yes"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

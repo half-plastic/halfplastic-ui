@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  Website (coming soon)
+  <a href="https://halfplastic.vercel.app">Website</a>
   · <a href="#try-it">Run it</a>
   · <a href="docs/demos.md">Docs</a>
   · <a href="#licence">Licence</a>
@@ -103,7 +103,7 @@ apps/
     src/data/          titles, groups, credits
     src/components/    parts shared by the gallery
     assets/            pictures, with their sources
-  website/             the website, in progress
+  website/             the website
 docs/
   demos.md             how each animation is built
   gotchas.md           what went wrong and what fixed it
