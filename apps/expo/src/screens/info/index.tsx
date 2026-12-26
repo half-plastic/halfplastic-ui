@@ -5,10 +5,12 @@ import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIcon } from '@/components/app-icon';
+import { GitHubMark } from '@/components/github-mark';
 import { PressableScale } from '@/components/pressable-scale';
 import { creditFor } from '@/data/credits';
 import { demos } from '@/data/demos';
 import { filtersOf } from '@/data/filters';
+import { project } from '@/data/project';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { CodeRow } from './code-row';
 import { linkNames, openApp, openPage } from './links';
@@ -103,6 +105,14 @@ export function Info({ slug }: { slug: string }) {
         </View>
 
         <Group title="Code">
+          {project.repo ? (
+            <Row
+              leading={<GitHubMark size={22} color={colors.text} />}
+              title="View on GitHub"
+              end="out"
+              onPress={() => openApp(`${project.repo}/tree/main/${project.folder(slug)}`)}
+            />
+          ) : null}
           <CodeRow slug={slug} />
         </Group>
 

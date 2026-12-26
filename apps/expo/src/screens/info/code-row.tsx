@@ -6,16 +6,14 @@ import { Icon } from '@/components/icon';
 import { Pressable } from '@/components/pressable';
 import { project } from '@/data/project';
 import { colors, fonts, spacing } from '@/theme';
-import { openApp } from './links';
 
 const MONO = process.env.EXPO_OS === 'ios' ? 'Menlo' : 'monospace';
 const COPIED_FOR = 1800;
 
-/** Where the animation's code is. Copies the folder; opens it on GitHub once there is an address. */
+/** The folder an animation's code is in, to copy. */
 export function CodeRow({ slug }: { slug: string }) {
   const folder = project.folder(slug);
   const cut = folder.lastIndexOf('/') + 1;
-  const { repo } = project;
   const [copies, setCopies] = useState(0);
   const [copied, setCopied] = useState(false);
 
@@ -53,44 +51,21 @@ export function CodeRow({ slug }: { slug: string }) {
     </View>
   );
 
-  if (!repo) {
-    return (
-      <Pressable
-        onPress={copy}
-        accessibilityRole="button"
-        accessibilityLabel={copied ? 'Copied' : `Copy the folder, ${folder}`}
-        style={({ pressed }) => [styles.row, styles.whole, pressed && styles.pressed]}>
-        <View style={styles.grow}>{path}</View>
-        {mark}
-      </Pressable>
-    );
-  }
   return (
-    <View style={styles.row}>
-      <Pressable
-        onPress={() => openApp(`${repo}/tree/main/${folder}`)}
-        accessibilityRole="link"
-        accessibilityLabel={`Open the code on GitHub, ${folder}`}
-        style={({ pressed }) => [styles.grow, styles.open, pressed && styles.pressed]}>
-        {path}
-      </Pressable>
-      <Pressable
-        onPress={copy}
-        accessibilityRole="button"
-        accessibilityLabel={copied ? 'Copied' : 'Copy the folder'}
-        style={({ pressed }) => [styles.copyButton, pressed && styles.pressed]}>
-        {mark}
-      </Pressable>
-    </View>
+    <Pressable
+      onPress={copy}
+      accessibilityRole="button"
+      accessibilityLabel={copied ? 'Copied' : `Copy the folder, ${folder}`}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+      <View style={styles.grow}>{path}</View>
+      {mark}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'stretch',
-  },
-  whole: {
     alignItems: 'center',
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
@@ -98,14 +73,6 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
-  },
-  open: {
-    paddingLeft: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  copyButton: {
-    justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
   },
   pressed: {
     backgroundColor: 'rgba(255,255,255,0.07)',
