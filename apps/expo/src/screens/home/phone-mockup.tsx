@@ -1,24 +1,39 @@
-import { Image, type ImageSource } from 'expo-image';
+import { Image } from 'expo-image';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppIcon } from '@/components/app-icon';
-import type { DemoIcon } from '@/data/demos';
+import type { DemoIcon, DemoPreview } from '@/data/demos';
+import { PreviewVideo } from './preview-video';
 
 /** iPhone screen aspect (portrait, points). */
 const SCREEN_ASPECT = 402 / 874;
 /** Corner radius as a fraction of screen width (62pt on a 402pt display). */
 const CORNER_RATIO = 62 / 402;
+/** Bezel of a phone 330 pt tall and up; smaller ones get a thinner one. */
 const BEZEL = 5;
 
 type PhoneMockupProps = {
   height: number;
-  preview?: ImageSource;
+  preview?: DemoPreview;
+  /** Plays the recording; otherwise the phone shows its first frame. */
+  live?: boolean;
   icon: DemoIcon;
+  /** The still is drawn, or there is none to wait for. */
+  onReady?: () => void;
 };
 
 /** A drawn iPhone: black bezel, continuous corners, the preview inside. */
-export function PhoneMockup({ height, preview, icon }: PhoneMockupProps) {
-  const screenHeight = height - BEZEL * 2;
+export function PhoneMockup({ height, preview, icon, live = false, onReady }: PhoneMockupProps) {
+  const waits = !!preview;
+  useEffect(() => {
+    if (!waits) onReady?.();
+    // Once, as it appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const bezel = Math.min(BEZEL, Math.round((height / 330) * BEZEL * 2) / 2);
+  const screenHeight = height - bezel * 2;
   const screenWidth = screenHeight * SCREEN_ASPECT;
   const screenRadius = screenWidth * CORNER_RATIO;
 
@@ -27,9 +42,9 @@ export function PhoneMockup({ height, preview, icon }: PhoneMockupProps) {
       style={[
         styles.body,
         {
-          width: screenWidth + BEZEL * 2,
+          width: screenWidth + bezel * 2,
           height,
-          borderRadius: screenRadius + BEZEL,
+          borderRadius: screenRadius + bezel,
         },
       ]}>
       <View
@@ -38,7 +53,10 @@ export function PhoneMockup({ height, preview, icon }: PhoneMockupProps) {
           { width: screenWidth, height: screenHeight, borderRadius: screenRadius },
         ]}>
         {preview ? (
-          <Image source={preview} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <>
+            <Image source={preview.still} style={StyleSheet.absoluteFill} contentFit="cover" onDisplay={onReady} onError={onReady} />
+            {live && preview.video ? <PreviewVideo source={preview.video} /> : null}
+          </>
         ) : (
           <View style={styles.placeholder}>
             <AppIcon icon={icon} size={44} />

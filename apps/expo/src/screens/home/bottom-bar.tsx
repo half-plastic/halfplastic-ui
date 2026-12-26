@@ -1,43 +1,72 @@
-import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { cubicBezier } from 'react-native-reanimated';
 
 import { GlassSurface } from '@/components/glass-surface';
 import { Icon } from '@/components/icon';
 import { PressableScale } from '@/components/pressable-scale';
-import { colors, fonts, spacing } from '@/theme';
+import { colors, fonts } from '@/theme';
+import { BAR_HEIGHT, MAX_FONT_SCALE, SIDE } from './layout';
 
-export const BOTTOM_BAR_HEIGHT = 72;
+/** Clear glass goes pale over the off-white stages and takes the white icons with it. */
+const GLASS = 'rgba(58,58,58,0.7)';
+const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
 
-// Search, code export and full-screen previews come next; for now the bar is
-// the shape of things to come and only answers with a tick.
-const soon = () => Haptics.selectionAsync();
+type BottomBarProps = {
+  bottom: number;
+  /** One large card to a row rather than two small ones. */
+  large: boolean;
+  onToggleLayout: () => void;
+  /** Whether the list is far enough down to offer the way back up. */
+  far: boolean;
+  onScrollTop: () => void;
+};
 
-export function BottomBar() {
-  const insets = useSafeAreaInsets();
-
+/** Floating over the list: how it is laid out, the search, and the way back up. */
+export function BottomBar({ bottom, large, onToggleLayout, far, onScrollTop }: BottomBarProps) {
   return (
-    <View style={[styles.bar, { paddingBottom: insets.bottom }]}>
-      <PressableScale onPress={soon} style={styles.side} accessibilityRole="button">
-        <View style={styles.getCode}>
-          <Text style={styles.getCodeLabel}>Get code</Text>
-          <View style={styles.dot} />
-        </View>
-      </PressableScale>
-
-      <PressableScale onPress={soon} accessibilityRole="button" accessibilityLabel="Search">
-        <GlassSurface style={styles.search} interactive>
-          <Icon sf="magnifyingglass" ion="search" size={24} color={colors.text} weight="medium" />
+    <View pointerEvents="box-none" style={[styles.bar, { bottom }]}>
+      <PressableScale
+        onPress={onToggleLayout}
+        accessibilityRole="button"
+        accessibilityLabel={large ? 'Show two to a row' : 'Show one to a row'}>
+        <GlassSurface tintColor={GLASS} style={styles.round} interactive>
+          <Icon
+            sf={large ? 'square.grid.2x2' : 'rectangle.grid.1x2'}
+            ion={large ? 'grid-outline' : 'square-outline'}
+            size={22}
+            color={colors.text}
+            weight="medium"
+          />
         </GlassSurface>
       </PressableScale>
 
-      <PressableScale
-        onPress={soon}
-        style={[styles.side, styles.sideRight]}
-        accessibilityRole="button"
-        accessibilityLabel="Full-screen previews">
-        <Icon sf="viewfinder" ion="scan-outline" size={26} color={colors.text} />
+      <PressableScale onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search">
+        <GlassSurface tintColor={GLASS} style={styles.search} interactive>
+          <Icon sf="magnifyingglass" ion="search" size={20} color={colors.text} weight="semibold" />
+          <Text style={styles.searchLabel} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+            Search
+          </Text>
+        </GlassSurface>
       </PressableScale>
+
+      <Animated.View
+        pointerEvents={far ? 'auto' : 'none'}
+        accessibilityElementsHidden={!far}
+        importantForAccessibility={far ? 'auto' : 'no-hide-descendants'}
+        style={{
+          opacity: far ? 1 : 0,
+          transform: [{ scale: far ? 1 : 0.9 }],
+          transitionProperty: ['opacity', 'transform'],
+          transitionDuration: 200,
+          transitionTimingFunction: EASE_OUT,
+        }}>
+        <PressableScale onPress={onScrollTop} accessibilityRole="button" accessibilityLabel="Scroll to top">
+          <GlassSurface tintColor={GLASS} style={styles.round} interactive>
+            <Icon sf="arrow.up" ion="arrow-up" size={22} color={colors.text} weight="semibold" />
+          </GlassSurface>
+        </PressableScale>
+      </Animated.View>
     </View>
   );
 }
@@ -45,43 +74,28 @@ export function BottomBar() {
 const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
+    left: SIDE,
+    right: SIDE,
+    zIndex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.xl,
-    backgroundColor: colors.background,
   },
-  side: {
-    width: 110,
-    height: BOTTOM_BAR_HEIGHT,
-    justifyContent: 'center',
-  },
-  sideRight: {
-    alignItems: 'flex-end',
-  },
-  getCode: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 5,
-  },
-  getCodeLabel: {
-    color: colors.text,
-    fontFamily: fonts.medium,
-    fontSize: 18,
-  },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    marginBottom: 4,
-    backgroundColor: colors.accent,
+  round: {
+    width: BAR_HEIGHT,
+    height: BAR_HEIGHT,
+    borderRadius: BAR_HEIGHT / 2,
   },
   search: {
-    width: 60,
-    height: 50,
-    borderRadius: 18,
+    flexDirection: 'row',
+    gap: 8,
+    width: 168,
+    height: BAR_HEIGHT,
+    borderRadius: BAR_HEIGHT / 2,
+  },
+  searchLabel: {
+    color: colors.text,
+    fontFamily: fonts.medium,
+    fontSize: 17,
   },
 });

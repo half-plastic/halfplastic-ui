@@ -1,3 +1,5 @@
+import { HankenGrotesk_800ExtraBold } from '@expo-google-fonts/hanken-grotesk/800ExtraBold';
+import { InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif/400Regular_Italic';
 import {
   Outfit_400Regular,
   Outfit_500Medium,
@@ -21,6 +23,8 @@ export default function RootLayout() {
     Outfit_500Medium,
     Outfit_600SemiBold,
     Outfit_700Bold,
+    InstrumentSerif_400Regular_Italic,
+    HankenGrotesk_800ExtraBold,
   });
   const ready = fontsLoaded || !!fontError;
 
@@ -39,6 +43,18 @@ export default function RootLayout() {
             contentStyle: { backgroundColor: colors.background },
           }}>
           <Stack.Screen name="index" />
+          <Stack.Screen name="search" options={{ animation: 'fade', animationDuration: 200 }} />
+          <Stack.Screen name="settings" />
+          <Stack.Screen
+            name="info/[slug]"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: 'fitToContents',
+              sheetGrabberVisible: true,
+              sheetCornerRadius: 33,
+              contentStyle: { backgroundColor: colors.surface },
+            }}
+          />
           <Stack.Screen
             name="demos/[slug]"
             options={{

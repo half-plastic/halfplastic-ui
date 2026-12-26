@@ -1,49 +1,62 @@
+import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
+import { Icon } from '@/components/icon';
+import { Pressable } from '@/components/pressable';
+import { Wordmark } from '@/components/wordmark';
+import { demos } from '@/data/demos';
 import { colors, fonts } from '@/theme';
+import { MAX_FONT_SCALE, SIDE, type HomeLayout } from './layout';
 
-export function HomeHeader({ count }: { count: number }) {
-  const insets = useSafeAreaInsets();
+type HomeHeaderProps = { layout: HomeLayout; scrollY: SharedValue<number> };
+
+/** The gallery's name, how much is in it, and the way to the settings. Lets the list under it take every other touch. */
+export function HomeHeader({ layout, scrollY }: HomeHeaderProps) {
+  const { stick } = layout;
+  // Gone by the time it reaches the status bar, rather than cut off by it.
+  const fade = useAnimatedStyle(() => ({
+    opacity: Math.min(1, Math.max(0, 1.15 - scrollY.get() / (stick * 0.8))),
+  }));
 
   return (
-    <View style={[styles.header, { paddingTop: insets.top }]}>
-      <View style={styles.row}>
-        <Text style={styles.brand} accessibilityRole="header">
-          halfplastic <Text style={styles.accent}>ui</Text>
-        </Text>
-        <Text style={styles.count}>
-          {count} open-source {count === 1 ? 'animation' : 'animations'}
-        </Text>
+    <Animated.View pointerEvents="box-none" style={[{ height: layout.top + stick, paddingTop: layout.top + layout.titleTop }, fade]}>
+      <View pointerEvents="box-none" style={[styles.titleRow, { height: layout.titleRow }]}>
+        <Wordmark />
+        <Pressable
+          onPress={() => router.push('/settings')}
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+          style={styles.settings}>
+          <Icon sf="gearshape" ion="settings-outline" size={24} color={colors.text} />
+        </Pressable>
       </View>
-    </View>
+      <Text pointerEvents="none" style={styles.count} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+        {demos.length} open-source animations
+      </Text>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    backgroundColor: colors.background,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.separator,
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingLeft: SIDE,
+    // The gear lines up with the margin, its touch target reaches past it.
+    paddingRight: SIDE - 10,
   },
-  row: {
-    height: 64,
+  settings: {
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 1,
-  },
-  brand: {
-    color: colors.text,
-    fontFamily: fonts.semibold,
-    fontSize: 20,
-    letterSpacing: -0.2,
-  },
-  accent: {
-    color: colors.accent,
   },
   count: {
+    paddingHorizontal: SIDE,
     color: colors.textSecondary,
     fontFamily: fonts.regular,
-    fontSize: 13,
+    fontSize: 15,
   },
 });

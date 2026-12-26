@@ -23,6 +23,9 @@ export const fonts = {
   medium: 'Outfit_500Medium',
   semibold: 'Outfit_600SemiBold',
   bold: 'Outfit_700Bold',
+  /** The two halves of the name, and nothing else. */
+  markSerif: 'InstrumentSerif_400Regular_Italic',
+  markSans: 'HankenGrotesk_800ExtraBold',
 } as const;
 
 export const spacing = {
