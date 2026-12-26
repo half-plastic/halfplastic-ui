@@ -9,6 +9,7 @@ import hanken from '@fontsource/hanken-grotesk/files/hanken-grotesk-latin-800-no
 import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
 import { getImage } from 'astro:assets';
 
+import GitHubMark from '../components/GitHubMark.astro';
 import Wordmark from '../components/Wordmark.astro';
 import iconSquare from '../generated/brand/icon.png';
 import iconRounded from '../generated/brand/icon-rounded.png';
@@ -68,10 +69,13 @@ const here = Astro.url.pathname;
             <Wordmark />
           </a>
           <nav aria-label="Site">
-            <a href={href('about/')} aria-current={here === href('about/') ? 'page' : undefined}>
+            <a href={href('try/')} aria-current={here === href('try/') ? 'page' : undefined}>
+              Try the app
+            </a>
+            <a class="second" href={href('about/')} aria-current={here === href('about/') ? 'page' : undefined}>
               About
             </a>
-            {project.repo && <a href={project.repo}>GitHub&nbsp;↗</a>}
+            {project.repo && <a class="github" href={project.repo}><GitHubMark />GitHub</a>}
           </nav>
         </header>
       )
@@ -82,8 +86,9 @@ const here = Astro.url.pathname;
     <footer class="site-footer">
       <p>Studies of other people’s apps, not affiliated with any of them. The code is MIT licensed.</p>
       <nav aria-label="Footer">
+        <a class="link" href={href('try/')}>Try the app</a>
         <a class="link" href={href('about/')}>About and credits</a>
-        {project.repo && <a class="link" href={project.repo}>GitHub</a>}
+        {project.repo && <a class="link github" href={project.repo}><GitHubMark />GitHub</a>}
       </nav>
     </footer>
   </body>
@@ -124,6 +129,12 @@ const here = Astro.url.pathname;
   .site-header nav a {
     padding-block: 10px;
     font-weight: 500;
+    white-space: nowrap;
+  }
+  nav .github {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
   }
   .site-header nav a[aria-current] {
     color: var(--accent);
@@ -137,6 +148,31 @@ const here = Astro.url.pathname;
     padding-block: 28px 36px;
     font-size: 15px;
     color: var(--quiet);
+  }
+  .site-footer nav {
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+  /* The row is full on a phone; About is at the foot of the page too. */
+  @media (max-width: 519px) {
+    .home {
+      font-size: 24px;
+    }
+    .site-header nav {
+      gap: 18px;
+    }
+    .site-header nav .second {
+      display: none;
+    }
+  }
+  @media (max-width: 359px) {
+    .home {
+      font-size: 20px;
+    }
+    .site-header nav {
+      gap: 12px;
+      font-size: 15px;
+    }
   }
   @media (hover: hover) {
     .site-header nav a:hover {

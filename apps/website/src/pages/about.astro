@@ -1,8 +1,7 @@
 ---
 import AppIcon from '../components/AppIcon.astro';
-import Commands from '../components/Commands.astro';
 import Base from '../layouts/Base.astro';
-import { count, demos, groupHref, kinds, linkNames, onGitHub, project, shortName } from '../lib/data';
+import { count, demos, groupHref, href, kinds, linkNames, onGitHub, project, shortName } from '../lib/data';
 
 const appKind = kinds.find((k) => k.id === 'app')!;
 const makers = appKind.groups.map((group) => ({ group, demo: demos.find((d) => d.slug === group.slugs[0])! }));
@@ -11,8 +10,12 @@ const licence = onGitHub('LICENSE', 'blob');
 
 <Base
   title={`About and credits: ${project.name}`}
-  description={`What ${project.name} is, how to run it with Expo Go, and who made the ${makers.length} apps its animations are studied from.`}
+  description={`What ${project.name} is, its licence, and who made the ${makers.length} apps its animations are studied from.`}
 >
+  <script is:inline slot="head" define:vars={{ page: href('try/') }}>
+    // The instructions used to be here.
+    if (location.hash === '#run') location.replace(page);
+  </script>
   <h1>About</h1>
 
   <div class="columns">
@@ -33,11 +36,9 @@ const licence = onGitHub('LICENSE', 'blob');
     </section>
 
     <section id="run">
-      <h2>Run the app</h2>
-      <Commands />
+      <h2>Try the app</h2>
       <p>
-        Then scan the code in the terminal with <a class="link" href="https://expo.dev/go">Expo Go</a> on your phone, or press i for
-        the iOS simulator. You need Node installed.
+        You can have the whole gallery on your phone. <a class="link" href={href('try/')}>How to get it</a> takes three steps.
       </p>
     </section>
 
@@ -109,8 +110,7 @@ const licence = onGitHub('LICENSE', 'blob');
     min-width: 0;
     scroll-margin-top: 24px;
   }
-  .columns p + p,
-  .columns :global(.commands) + p {
+  .columns p + p {
     margin-top: 0.8em;
   }
   @media (min-width: 900px) {

@@ -1,0 +1,254 @@
+---
+import { Image } from 'astro:assets';
+
+import { expoGoInStores } from '../../site.config.mjs';
+import home from '../assets/app-home.webp';
+import Commands from '../components/Commands.astro';
+import PhoneFrame from '../components/PhoneFrame.astro';
+import Base from '../layouts/Base.astro';
+import { demos, href, project } from '../lib/data';
+
+const appStore = 'https://apps.apple.com/app/expo-go/id982107779';
+const googlePlay = 'https://play.google.com/store/apps/details?id=host.exp.exponent';
+/** From Expo's own list of versions, https://expo.dev/go */
+const android59 = 'https://github.com/expo/expo-go-releases/releases/download/Expo-Go-59.0.3/Expo-Go-59.0.3.apk';
+const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
+---
+
+<Base
+  title={`Try the app: ${project.name}`}
+  description={`Get all ${demos.length} animations onto your phone in three steps, with Expo Go and a computer.`}
+>
+  <div class="page">
+    <div class="intro">
+      <h1>The whole gallery on your phone, every animation ready to touch</h1>
+      <p class="lead">It isn’t in the App Store yet. For now you run it from your computer, which takes a few minutes.</p>
+      {
+        !expoGoInStores && (
+          <p class="lead quiet">
+            Works today on Android phones and in the iPhone simulator on a Mac. On an iPhone the easy way has to wait until early January: <a class="link" href="#expo-go">here is why</a>.
+          </p>
+        )
+      }
+      <div class="small">
+        <p>You need a computer for this. Open this page there, or watch the animations here for now.</p>
+        <a class="button" href={href()}>Browse the animations</a>
+      </div>
+    </div>
+
+    <div class="stage">
+      <PhoneFrame>
+        <Image
+          src={home}
+          alt="The home screen of the app: a grid of phones, each showing an animation, with filters above and a search button below"
+          widths={[300, 460, 690, 920]}
+          sizes="(min-width: 900px) 380px, 62vw"
+          quality={84}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </PhoneFrame>
+    </div>
+
+    <ol class="steps">
+      <li id="expo-go">
+        <h2>Get Expo Go on your phone</h2>
+        <p>A free app that opens projects like this one.</p>
+        {
+          expoGoInStores ? (
+            <div class="buttons">
+              <a class="button plain" href={appStore}>App Store</a>
+              <a class="button plain" href={googlePlay}>Google Play</a>
+            </div>
+          ) : (
+            <>
+              <p>
+                You need version 59. The <a class="link" href={appStore}>App Store</a> and{' '}
+                <a class="link" href={googlePlay}>Google Play</a> have 58 until early January.
+              </p>
+              <dl>
+                <div>
+                  <dt>iPhone</dt>
+                  <dd>
+                    Wait for January, or, with a paid Apple Developer account, put version 59 on your phone{' '}
+                    <a class="link" href={testFlight}>through TestFlight</a>.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Android</dt>
+                  <dd>
+                    <a class="link" href={android59}>Download version 59</a> from Expo and open the file on your phone.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Mac, no phone</dt>
+                  <dd>With Xcode installed, skip this step. After step 2, press i and the app opens in the iPhone simulator.</dd>
+                </div>
+              </dl>
+            </>
+          )
+        }
+      </li>
+      <li>
+        <h2>Run this on your computer</h2>
+        <p>
+          In a terminal, all four lines. You need <a class="link" href="https://nodejs.org/en/download">Node</a> and Git.
+        </p>
+        <Commands />
+      </li>
+      <li>
+        <h2>Scan the code that appears</h2>
+        <p>
+          A square code shows up in the terminal. On an iPhone, point the camera at it. On Android, open Expo Go and tap Scan QR
+          code.
+        </p>
+        <p>Your phone and computer have to be on the same Wi-Fi.</p>
+      </li>
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .page {
+    display: grid;
+    gap: 36px clamp(32px, 5vw, 88px);
+    padding-top: 12px;
+  }
+  h1 {
+    max-width: 13em;
+    font-size: clamp(38px, 4.6vw, 76px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    max-width: 30em;
+    margin-top: 20px;
+    font-size: clamp(18px, 1.5vw, 21px);
+    line-height: 1.4;
+  }
+  .lead + .lead {
+    margin-top: 10px;
+  }
+  .small {
+    margin-top: 24px;
+  }
+  .small .button {
+    margin-top: 14px;
+  }
+  .stage {
+    display: grid;
+    place-items: center;
+    padding-block: 28px;
+    border-radius: clamp(28px, 3vw, 44px);
+    background: var(--stage);
+    --phone: min(62%, 300px);
+  }
+
+  .steps {
+    display: grid;
+    gap: 44px;
+    counter-reset: step;
+  }
+  .steps li {
+    position: relative;
+    min-width: 0;
+    max-width: 640px;
+    padding-left: 60px;
+    counter-increment: step;
+    scroll-margin-top: 24px;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    top: -4px;
+    left: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 42px;
+    text-align: center;
+  }
+  h2 {
+    margin-bottom: 8px;
+    font-size: clamp(23px, 2vw, 28px);
+    line-height: 1.25;
+  }
+  .steps p + p {
+    margin-top: 0.6em;
+  }
+  .steps :global(.commands) {
+    margin-top: 16px;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  dl {
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  dl > div {
+    padding-block: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    font-weight: 500;
+  }
+  dd {
+    color: #c9c9c4;
+  }
+  @media (max-width: 639px) {
+    /* The number beside the heading, the rest as wide as the screen. */
+    .steps li {
+      padding-left: 0;
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      min-height: 42px;
+      margin-bottom: 12px;
+      padding-left: 56px;
+    }
+    .steps li::before {
+      top: 0;
+    }
+  }
+  @media (min-width: 640px) {
+    dl > div {
+      display: grid;
+      grid-template-columns: 124px minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+  @media (min-width: 900px) {
+    .page {
+      padding-top: 0;
+      grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+      grid-template-rows: auto 1fr;
+      gap: 56px clamp(32px, 5vw, 88px);
+    }
+    .intro {
+      padding-top: 24px;
+    }
+    .small {
+      display: none;
+    }
+    .stage {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      align-self: start;
+      position: sticky;
+      top: 20px;
+      height: min(calc(100svh - 96px), 900px);
+      min-height: 480px;
+      padding: 0;
+      --phone: min(calc(min(100svh - 96px, 900px) * 0.42), 80%);
+    }
+  }
+</style>

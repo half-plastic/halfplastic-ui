@@ -5,3 +5,9 @@
  * SITE_URL in the environment goes before it.
  */
 export const siteUrl = process.env.SITE_URL || 'https://halfplastic.vercel.app';
+
+/**
+ * Whether the App Store and Google Play have the version of Expo Go the app
+ * needs (59, due in early January 2027). Until then /try/ says how to get it.
+ */
+export const expoGoInStores = false;

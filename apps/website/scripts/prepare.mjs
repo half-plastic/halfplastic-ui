@@ -21,7 +21,7 @@ const OUT = path.join(SITE, 'src/generated');
 /** Rasters of the icons that are components in the app, by slug. */
 const DRAWN_ICONS = path.join(SITE, 'src/assets/icons');
 /** Pages of the site that an animation can't be called. */
-const TAKEN = ['about', 'code', '404'];
+const TAKEN = ['about', 'try', 'code', '404'];
 
 const fail = (message) => {
   console.error(`\nprepare: ${message}\n`);

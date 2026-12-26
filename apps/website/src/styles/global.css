@@ -193,6 +193,11 @@ button {
   transition: background-color 0.15s;
 }
 
+.button.plain {
+  background: var(--surface-up);
+  color: var(--text);
+}
+
 @media (hover: hover) {
   .link:hover {
     text-decoration-color: currentColor;
@@ -202,6 +207,9 @@ button {
   }
   .button:hover {
     background: #74e3f5;
+  }
+  .button.plain:hover {
+    background: #3a3a38;
   }
 }
 

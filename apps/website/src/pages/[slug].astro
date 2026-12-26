@@ -1,6 +1,7 @@
 ---
 import AppIcon from '../components/AppIcon.astro';
 import CodeViewer from '../components/CodeViewer.astro';
+import GitHubMark from '../components/GitHubMark.astro';
 import Phone from '../components/Phone.astro';
 import PlayButton from '../components/PlayButton.astro';
 import Base from '../layouts/Base.astro';
@@ -52,7 +53,10 @@ const code = onGitHub(demo.folder);
         {groups.map((g) => <li><a class="chip" href={g.href}>{g.label}</a></li>)}
       </ul>
 
-      {code && <a class="button" href={code}>View code on GitHub</a>}
+      <div class="ways">
+        {code && <a class="button" href={code}><GitHubMark dark />View code on GitHub</a>}
+        <a class="button plain" href={href('try/')}>Try it on your phone</a>
+      </div>
 
       <section class="original" aria-labelledby="original">
         <h2 id="original">The original</h2>
@@ -167,6 +171,11 @@ const code = onGitHub(demo.folder);
     flex-wrap: wrap;
     gap: 8px;
     margin-block: 28px;
+  }
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .original {
     max-width: 36em;

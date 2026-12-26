@@ -1,7 +1,7 @@
 ---
 import AppIcon from '../components/AppIcon.astro';
 import Card from '../components/Card.astro';
-import Commands from '../components/Commands.astro';
+import GitHubMark from '../components/GitHubMark.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Base from '../layouts/Base.astro';
 import { count, demos, groupHref, href, kinds, project } from '../lib/data';
@@ -28,12 +28,11 @@ const groups = kinds.map(({ id, groups }) => ({ id, groups: groups.map(({ key, l
       <p class="line">Animations from real iPhone apps, rebuilt in React Native, with the code to copy.</p>
       <p class="quiet">{total} open-source animations</p>
       <ul class="ways">
-        {project.repo && <li><a class="link" href={project.repo}>GitHub&nbsp;↗</a></li>}
-        <li><a class="link" href={href('about/#run')}>Try the app</a></li>
+        <li><a class="button" href={href('try/')}>Try the app</a></li>
+        {project.repo && <li><a class="button plain" href={project.repo}><GitHubMark />GitHub</a></li>}
         <li><a class="link" href={href('about/')}>About</a></li>
       </ul>
     </div>
-    <div class="run"><Commands /></div>
   </div>
 
   <section id="gallery" aria-label="Animations">
@@ -137,16 +136,14 @@ const groups = kinds.map(({ id, groups }) => ({ id, groups: groups.map(({ key, l
   .ways {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 22px;
-    margin-top: 10px;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
     font-weight: 500;
   }
-  .ways a {
+  .ways .link {
     display: block;
-    padding-block: 6px;
-  }
-  .run {
-    display: none;
+    padding: 10px 12px;
   }
   @media (min-width: 900px) {
     .opening {
@@ -155,14 +152,6 @@ const groups = kinds.map(({ id, groups }) => ({ id, groups: groups.map(({ key, l
     }
     h1 {
       font-size: clamp(76px, 7.6vw, 132px);
-    }
-  }
-  @media (min-width: 1560px) {
-    .opening {
-      grid-template-columns: auto minmax(0, 1fr) minmax(0, 520px);
-    }
-    .run {
-      display: block;
     }
   }
 

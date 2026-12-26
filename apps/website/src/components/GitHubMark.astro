@@ -1,0 +1,26 @@
+---
+// GitHub's mark, from their own logo pack (https://brand.github.com/foundations/logo).
+// Goes first inside a link that is an inline flex row, so it stays on the line of the word.
+import { Image } from 'astro:assets';
+
+import mark from '../assets/github.png';
+
+interface Props {
+  /** Black, for a light or coloured button. The file is white. */
+  dark?: boolean;
+}
+const { dark = false } = Astro.props;
+---
+
+<Image class:list={['github-mark', { dark }]} src={mark} width={72} height={72} alt="" loading="eager" />
+
+<style>
+  .github-mark {
+    flex: none;
+    width: 1.35em;
+    height: 1.35em;
+  }
+  .dark {
+    filter: brightness(0);
+  }
+</style>

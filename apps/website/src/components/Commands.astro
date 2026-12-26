@@ -24,6 +24,9 @@ const steps = [...(project.repo ? [`git clone ${project.repo}`] : []), `cd ${clo
     border-radius: inherit;
     font: 13.5px/1.75 var(--mono);
   }
+  code {
+    font: inherit;
+  }
   button {
     position: absolute;
     /* Beside the last command, which is short. */

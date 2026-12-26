@@ -21,8 +21,6 @@ npm run dev       # http://localhost:4321
 
 The site is at https://halfplastic.vercel.app. `npm run deploy` builds it and puts it there; it needs the Vercel CLI and access to the project. Pushing to GitHub doesn't deploy it.
 
-While the repo is private, `public/vercel.json` asks search engines not to list the site. Take the `X-Robots-Tag` entry out when it goes public.
-
 `dist/` can go on any static host. Set the address of the site in `site.config.mjs`, or in the environment variable `SITE_URL` when building. An address with a path (`https://name.github.io/halfplastic-ui`) works too. Files in `_astro/` have a hash in their name and can be cached for good.
 
 ## Where things come from
@@ -50,6 +48,10 @@ Add it to the app as the main README describes and build again. Two things to kn
 
 - An icon that is a component in the app, rather than a picture, needs a PNG of the whole tile (256 px, background included, square corners) at `src/assets/icons/<slug>.png`. The build stops and says so if it is missing.
 - `src/assets/og.png` (1200 x 630), the picture shown with shared links, is a fixed file.
+
+## Try the app
+
+`/try/` is the one place that says how to get the app onto a phone. The app needs Expo Go 59, and until early January 2027 the App Store and Google Play have 58. When both have 59, set `expoGoInStores` to `true` in `site.config.mjs`: the page then links to the stores and leaves the detours out. The picture of the app is `src/assets/app-home.webp`.
 
 ## In the browser
 
