@@ -2,11 +2,14 @@ import { useEffect, useImperativeHandle, type ReactNode, type Ref } from 'react'
 import { Keyboard, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { mr, PUSH } from './theme';
 
 const EDGE = 24;
+/** The bar every pushed screen has. The swipe starts below it, clear of the back button. */
+const HEADER = 58;
 
 /** Called from the gesture worklet, so a plain function (not the Keyboard module itself). */
 function dismissKeyboard() {
@@ -22,6 +25,7 @@ export type PushedHandle = { back: () => void };
  */
 export function Pushed({ children, onPopped, ref }: { children: ReactNode; onPopped: () => void; ref?: Ref<PushedHandle> }) {
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const p = useSharedValue(0);
   const dragStart = useSharedValue(0);
 
@@ -72,7 +76,7 @@ export function Pushed({ children, onPopped, ref }: { children: ReactNode; onPop
       <Animated.View style={[StyleSheet.absoluteFill, styles.screen, screen]}>
         {children}
         <GestureDetector gesture={edge}>
-          <View style={styles.edge} />
+          <View style={[styles.edge, { top: insets.top + HEADER }]} />
         </GestureDetector>
       </Animated.View>
     </View>
@@ -87,5 +91,5 @@ const styles = StyleSheet.create({
     shadowRadius: 18,
     shadowOffset: { width: -4, height: 0 },
   },
-  edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: EDGE },
+  edge: { position: 'absolute', left: 0, bottom: 0, width: EDGE },
 });

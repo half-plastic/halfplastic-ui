@@ -56,11 +56,13 @@ export function Chats({ communities, dms, onOpenRoom, onOpenDm }: Props) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const headerH = insets.top + HEADER;
   // The dark blur is a little grey by itself, so at rest there is none and the bar is as black as the page.
+  // No blur has to mean hidden: one laid out while the demo slides in sticks at full strength, whatever its intensity.
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.set(e.contentOffset.y);
   });
   const blur = useAnimatedProps(() => ({ intensity: 15 * Math.min(1, Math.max(0, scrollY.get() / BLUR_IN)) }));
+  const bar = useAnimatedStyle(() => ({ opacity: scrollY.get() > 0.5 ? 1 : 0 }));
   const shade = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, scrollY.get() / BLUR_IN)) }));
 
   const items: Item[] = [
@@ -136,7 +138,7 @@ export function Chats({ communities, dms, onOpenRoom, onOpenDm }: Props) {
       </Animated.ScrollView>
 
       {/* Progressive blur behind the title, once something is behind it. */}
-      <View pointerEvents="none" style={[styles.headerBlur, { height: headerH + 50 }]}>
+      <Animated.View pointerEvents="none" style={[styles.headerBlur, { height: headerH + 50 }, bar]}>
         <MaskedView
           style={StyleSheet.absoluteFill}
           maskElement={
@@ -151,7 +153,7 @@ export function Chats({ communities, dms, onOpenRoom, onOpenDm }: Props) {
             <LinearGradient colors={['#000', 'rgba(0,0,0,0.85)', 'rgba(0,0,0,0.3)']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
           </Animated.View>
         </MaskedView>
-      </View>
+      </Animated.View>
       <View pointerEvents="none" style={[styles.header, { paddingTop: insets.top, height: headerH }]}>
         <Text style={styles.title}>Chats</Text>
       </View>
