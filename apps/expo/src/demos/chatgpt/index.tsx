@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
@@ -22,6 +21,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { OverKeyboardView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import * as Haptics from '@/utils/haptics';
 import { Composer } from './composer';
 import { EffortSlider } from './effort-slider';
 import { Header } from './header';

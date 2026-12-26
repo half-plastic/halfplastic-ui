@@ -15,6 +15,7 @@ import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, withDelay, withTiming } from 'react-native-reanimated';
 
+import { withTap } from '@/utils/haptics';
 import { TemporaryChatIcon } from '../icons';
 import { metrics } from '../theme';
 import { FlatChatActions } from './chat-actions.flat';
@@ -65,7 +66,7 @@ export function ChatActions({ expanded, onTemporaryChat, onNewChat, onMore }: Ch
               frame({ width: expanded ? W : H, height: H }),
               glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'capsule' }),
               contentShape(shapes.capsule()),
-              onTapGesture(expanded ? () => {} : onTemporaryChat),
+              onTapGesture(expanded ? () => {} : withTap(onTemporaryChat)),
               accessibilityLabel(expanded ? 'Chat actions' : 'Temporary chat'),
               animation(resize, expanded),
             ]}>
@@ -79,7 +80,7 @@ export function ChatActions({ expanded, onTemporaryChat, onNewChat, onMore }: Ch
                 modifiers={[
                   frame({ width: SLOT, height: H }),
                   contentShape(shapes.rectangle()),
-                  onTapGesture(onNewChat),
+                  onTapGesture(withTap(onNewChat)),
                   accessibilityLabel('New chat'),
                   accessibilityAddTraits(['isButton']),
                 ]}
@@ -91,7 +92,7 @@ export function ChatActions({ expanded, onTemporaryChat, onNewChat, onMore }: Ch
                 modifiers={[
                   frame({ width: SLOT, height: H }),
                   contentShape(shapes.rectangle()),
-                  onTapGesture(onMore),
+                  onTapGesture(withTap(onMore)),
                   accessibilityLabel('More'),
                   accessibilityAddTraits(['isButton']),
                 ]}

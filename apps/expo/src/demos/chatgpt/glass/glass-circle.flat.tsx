@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { Pressable } from '@/components/pressable';
 import { gpt } from '../theme';
 import type { GlassCircleProps } from './types';
 

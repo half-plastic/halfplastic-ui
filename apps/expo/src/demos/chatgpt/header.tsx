@@ -1,11 +1,12 @@
-import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
+import * as Haptics from '@/utils/haptics';
 
 import { ChatActions } from './glass/chat-actions';
 import { GlassCircle } from './glass/glass-circle';
@@ -95,10 +96,12 @@ export function Header({ inChat, onNewChat }: Props) {
         <ChatActions expanded={inChat} onTemporaryChat={tap} onNewChat={onNewChat} onMore={tap} />
       </View>
 
-      <Animated.View pointerEvents="none" style={[styles.memory, memory]}>
-        <MemoryIcon size={13} />
-        <Text style={styles.memoryText}>Memory off</Text>
-        <Icon sf="info.circle" ion="information-circle-outline" size={15.5} color={gpt.memoryInfo} />
+      <Animated.View pointerEvents={inChat ? 'none' : 'box-none'} style={[styles.memory, memory]}>
+        <Pressable hitSlop={8} style={styles.memoryRow} accessibilityRole="button" accessibilityLabel="Memory off">
+          <MemoryIcon size={13} />
+          <Text style={styles.memoryText}>Memory off</Text>
+          <Icon sf="info.circle" ion="information-circle-outline" size={15.5} color={gpt.memoryInfo} />
+        </Pressable>
       </Animated.View>
     </View>
   );
@@ -167,6 +170,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  memoryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   memoryText: {
     color: gpt.memory,

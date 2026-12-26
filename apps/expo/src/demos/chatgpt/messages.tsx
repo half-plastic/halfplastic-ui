@@ -1,7 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
@@ -15,7 +14,9 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
+import * as Haptics from '@/utils/haptics';
 
 import { plainText, type Block } from './responses';
 import { gpt } from './theme';
@@ -49,9 +50,15 @@ export function AssistantMessage({ turn, now }: AssistantProps) {
       {status === 'waiting' && effort === 'Instant' && <PulseDot />}
       {status === 'thinking' && <ThinkingShimmer />}
       {(status === 'streaming' || ended) && effort === 'High' && turn.thoughtFor != null && (
-        <Animated.View entering={FadeIn.duration(250)} style={styles.thoughtRow}>
-          <Text style={styles.thought}>Thought for {turn.thoughtFor}s</Text>
-          <Icon sf="chevron.right" ion="chevron-forward" size={11} color={gpt.secondary} weight="semibold" />
+        <Animated.View entering={FadeIn.duration(250)}>
+          <Pressable
+            hitSlop={8}
+            style={styles.thoughtRow}
+            accessibilityRole="button"
+            accessibilityLabel={`Thought for ${turn.thoughtFor} seconds`}>
+            <Text style={styles.thought}>Thought for {turn.thoughtFor}s</Text>
+            <Icon sf="chevron.right" ion="chevron-forward" size={11} color={gpt.secondary} weight="semibold" />
+          </Pressable>
         </Animated.View>
       )}
       {turn.shown > 0 && <StreamedBlocks turn={turn} now={now} />}
@@ -203,7 +210,8 @@ function ActionRow({ text }: { text: string }) {
 
   return (
     <Animated.View style={[styles.actions, style]}>
-      <ActionButton label="Copy" onPress={copy}>
+      {/* Its own haptic plays once the text is on the clipboard. */}
+      <ActionButton label="Copy" onPress={copy} haptic={false}>
         <Icon
           sf={copied ? 'checkmark' : 'square.on.square'}
           ion={copied ? 'checkmark' : 'copy-outline'}
@@ -224,11 +232,22 @@ function ActionRow({ text }: { text: string }) {
   );
 }
 
-function ActionButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+function ActionButton({
+  label,
+  onPress,
+  haptic,
+  children,
+}: {
+  label: string;
+  onPress: () => void;
+  haptic?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      haptic={haptic}
       onPress={onPress}
       hitSlop={4}
       style={({ pressed }) => [styles.actionButton, pressed && styles.actionPressed]}>
@@ -292,6 +311,7 @@ const styles = StyleSheet.create({
     fontSize: 17,
   },
   thoughtRow: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,

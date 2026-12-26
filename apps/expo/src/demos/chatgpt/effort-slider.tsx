@@ -1,9 +1,8 @@
 import RNMaskedView, { type MaskedViewProps } from '@react-native-masked-view/masked-view';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
 import { useEffect, useState, type ComponentType } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -18,6 +17,8 @@ import Animated, {
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Pressable } from '@/components/pressable';
+import * as Haptics from '@/utils/haptics';
 import { GlassPanel } from './glass/glass-panel';
 import { EFFORTS, gpt, metrics, type Effort } from './theme';
 
@@ -187,10 +188,13 @@ export function EffortSlider({
     bottom: keyboardHeight.get() - KEY_OVERLAP,
   }));
 
+  // No opacity here: this view holds the glass, and glass under a fading
+  // parent switches off and sometimes stays off. The glass comes and goes by
+  // its own means (GlassPanel's `shown`); only what is drawn around and on
+  // it fades, in wrappers of its own.
   const track = useAnimatedStyle(() => {
     const s = shown.get();
     return {
-      opacity: interpolate(s, [0, 0.25], [0, 1], 'clamp'),
       transform: [
         { translateX: gaugeDX * (1 - s) },
         { translateY: -12 * (1 - s) },
@@ -198,6 +202,10 @@ export function EffortSlider({
       ],
     };
   });
+
+  const contents = useAnimatedStyle(() => ({
+    opacity: interpolate(shown.get(), [0, 0.25], [0, 1], 'clamp'),
+  }));
 
   const labelStyle = useAnimatedStyle(() => ({
     opacity: interpolate(shown.get(), [0.45, 1], [0, 1], 'clamp'),
@@ -225,7 +233,7 @@ export function EffortSlider({
       accessibilityElementsHidden={!open}
       importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
       style={StyleSheet.absoluteFill}>
-      <Pressable accessibilityLabel="Close effort picker" onPress={onClose} style={StyleSheet.absoluteFill} />
+      <Pressable haptic={false} accessibilityLabel="Close effort picker" onPress={onClose} style={StyleSheet.absoluteFill} />
 
       <Animated.View pointerEvents="none" style={[styles.blurBand, bandPlacement, blurStyle]}>
         {/* Feathered at both ends, so the blur melts into the black above and the keys below. */}
@@ -247,37 +255,43 @@ export function EffortSlider({
 
         <Animated.View style={[{ width: trackW, height: TRACK_H }, track]}>
           {/* Blue light spilling out around the glass. */}
-          <Svg
-            pointerEvents="none"
-            width={trackW + GLOW * 2}
-            height={TRACK_H + GLOW * 2}
-            style={styles.glow}>
-            <Defs>
-              <RadialGradient id="glowR" cx="50%" cy="50%" rx="50%" ry="50%">
-                <Stop offset="0" stopColor={gpt.blue} stopOpacity={0.38} />
-                <Stop offset="1" stopColor={gpt.blue} stopOpacity={0} />
-              </RadialGradient>
-              <RadialGradient id="glowL" cx="50%" cy="50%" rx="50%" ry="50%">
-                <Stop offset="0" stopColor={gpt.blue} stopOpacity={0.1} />
-                <Stop offset="1" stopColor={gpt.blue} stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            <Ellipse cx={GLOW + trackW - 6} cy={GLOW + TRACK_H / 2} rx={50} ry={38} fill="url(#glowR)" />
-            <Ellipse cx={GLOW + 6} cy={GLOW + TRACK_H / 2} rx={44} ry={44} fill="url(#glowL)" />
-          </Svg>
+          <Animated.View pointerEvents="none" style={[styles.glow, contents]}>
+            <Svg width={trackW + GLOW * 2} height={TRACK_H + GLOW * 2}>
+              <Defs>
+                <RadialGradient id="glowR" cx="50%" cy="50%" rx="50%" ry="50%">
+                  <Stop offset="0" stopColor={gpt.blue} stopOpacity={0.38} />
+                  <Stop offset="1" stopColor={gpt.blue} stopOpacity={0} />
+                </RadialGradient>
+                <RadialGradient id="glowL" cx="50%" cy="50%" rx="50%" ry="50%">
+                  <Stop offset="0" stopColor={gpt.blue} stopOpacity={0.1} />
+                  <Stop offset="1" stopColor={gpt.blue} stopOpacity={0} />
+                </RadialGradient>
+              </Defs>
+              <Ellipse cx={GLOW + trackW - 6} cy={GLOW + TRACK_H / 2} rx={50} ry={38} fill="url(#glowR)" />
+              <Ellipse cx={GLOW + 6} cy={GLOW + TRACK_H / 2} rx={44} ry={44} fill="url(#glowL)" />
+            </Svg>
+          </Animated.View>
 
           <GestureDetector gesture={pan}>
             <View style={StyleSheet.absoluteFill}>
-              <GlassPanel style={styles.track} />
-              <Animated.View style={[styles.fill, fill]} />
-              {stops.map((x, i) => (
-                <View
-                  key={EFFORTS[i]}
-                  style={[styles.dot, { left: x - DOT / 2 }]}
-                  accessibilityElementsHidden
-                />
-              ))}
-              <Animated.View style={[styles.knob, knob]} />
+              {/*
+                A faint pane under the glass. With the glass over it it makes
+                no visible difference; should the glass ever fail to appear,
+                the slider is still sitting on something.
+              */}
+              <Animated.View pointerEvents="none" style={[styles.track, styles.backing, contents]} />
+              <GlassPanel style={styles.track} shown={open} />
+              <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, contents]}>
+                <Animated.View style={[styles.fill, fill]} />
+                {stops.map((x, i) => (
+                  <View
+                    key={EFFORTS[i]}
+                    style={[styles.dot, { left: x - DOT / 2 }]}
+                    accessibilityElementsHidden
+                  />
+                ))}
+                <Animated.View style={[styles.knob, knob]} />
+              </Animated.View>
             </View>
           </GestureDetector>
         </Animated.View>
@@ -314,6 +328,12 @@ const styles = StyleSheet.create({
   track: {
     ...StyleSheet.absoluteFill,
     borderRadius: TRACK_H / 2,
+  },
+  backing: {
+    borderCurve: 'continuous',
+    backgroundColor: 'rgba(118,118,128,0.04)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
   fill: {
     position: 'absolute',

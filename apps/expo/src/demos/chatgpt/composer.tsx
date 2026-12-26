@@ -1,16 +1,20 @@
-import * as Haptics from 'expo-haptics';
 import { useState, type Ref } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
+import { StyleSheet, TextInput, useWindowDimensions, View, type TextInputInstance } from 'react-native';
 import Animated, {
   interpolate,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
+import { Hint } from '@/components/hint';
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
+import * as Haptics from '@/utils/haptics';
 
 import { GlassPanel } from './glass/glass-panel';
 import { GaugeIcon, MicIcon, WaveformIcon } from './icons';
@@ -61,8 +65,18 @@ export function Composer({
   onEffortPress,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const restBottom = insets.bottom + 1;
   const [focused, setFocused] = useState(false);
+  /** They know about the gauge, which is only there while the keyboard is up. */
+  const [found, setFound] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  useAnimatedReaction(
+    () => progress.get() > 0.98,
+    (now, before) => {
+      if (now !== before) scheduleOnRN(setExpanded, now);
+    },
+  );
   /** Input height beyond one line (grows with wrapped text). */
   const extra = useSharedValue(0);
 
@@ -74,10 +88,14 @@ export function Composer({
       right: inset,
       bottom: Math.max(restBottom, keyboardHeight.get() + C.keyboardGap),
       height: interpolate(p, [0, 1], [C.collapsedHeight, C.expandedHeight + extra.get()]),
-      opacity: 1 - veil.get(),
+      // Not faded: it holds glass, and fading a view that holds glass
+      // switches the effect off, here and sometimes for other glass on screen
+      // (the effort slider's pane, opening at this very moment). It is
+      // darkened from on top instead; see the veil at the end of the tree.
       transform: [{ scale: 1 - veil.get() * 0.04 }],
     };
   });
+  const veiled = useAnimatedStyle(() => ({ opacity: veil.get() }));
 
   const input = useAnimatedStyle(() => {
     const p = progress.get();
@@ -132,12 +150,23 @@ export function Composer({
       <Animated.View style={[styles.gauge, gauge]} pointerEvents={focused ? 'auto' : 'none'}>
         <Pressable
           accessibilityLabel={`Thinking effort: ${effort}`}
-          onPress={onEffortPress}
+          onPress={() => {
+            setFound(true);
+            onEffortPress();
+          }}
           hitSlop={6}
           style={styles.slot}>
           <GaugeIcon size={29.5} effort={effort} />
         </Pressable>
       </Animated.View>
+
+      <Hint
+        show={focused && expanded && !found && value === '' && !busy}
+        on="dark"
+        at={{ x: width - C.expandedInset * 2 - C.gaugeFromRight, y: C.expandedHeight - ROW_CENTER - 17 }}
+        words={{ x: -34, y: -84 }}
+        text="tap to think harder"
+      />
 
       <Pressable accessibilityLabel="Dictate" onPress={lightTap} hitSlop={6} style={styles.mic}>
         <MicIcon size={26} />
@@ -154,6 +183,8 @@ export function Composer({
           </View>
         )}
       </Pressable>
+      {/* The page behind is black, so black over the composer reads as the composer fading. */}
+      <Animated.View pointerEvents="none" style={[styles.glass, styles.veil, veiled]} />
     </Animated.View>
   );
 }
@@ -174,6 +205,10 @@ const styles = StyleSheet.create({
   glass: {
     ...StyleSheet.absoluteFill,
     borderRadius: C.radius,
+  },
+  veil: {
+    borderCurve: 'continuous',
+    backgroundColor: gpt.background,
   },
   input: {
     position: 'absolute',

@@ -9,6 +9,7 @@ import {
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { StyleSheet, View } from 'react-native';
 
+import { withTap } from '@/utils/haptics';
 import { FlatGlassCircle } from './glass-circle.flat';
 import type { GlassCircleProps } from './types';
 
@@ -28,7 +29,7 @@ export function GlassCircle({ size, onPress, label, children }: GlassCircleProps
           modifiers={[
             frame({ width: size, height: size }),
             glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'circle' }),
-            onTapGesture(onPress),
+            onTapGesture(withTap(onPress)),
             accessibilityLabel(label),
             accessibilityAddTraits(['isButton']),
           ]}>

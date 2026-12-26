@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, withDelay, withTiming } from 'react-native-reanimated';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
 
 import { TemporaryChatIcon } from '../icons';
