@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
 import { Icon, type IconProps } from '@/components/icon';
 import { Avatar } from './avatar';
 import { SkeletonPost } from './skeleton-post';
@@ -10,13 +11,13 @@ import { XLogo } from './x-logo';
 
 const TABS = ['For you', 'Following', 'React Native'] as const;
 
-const TAB_BAR: Pick<IconProps, 'sf' | 'ion'>[] = [
-  { sf: 'house.fill', ion: 'home' },
-  { sf: 'magnifyingglass', ion: 'search-outline' },
-  { sf: 'rectangle.split.1x2', ion: 'albums-outline' },
-  { sf: 'person.2', ion: 'people-outline' },
-  { sf: 'bell', ion: 'notifications-outline' },
-  { sf: 'envelope', ion: 'mail-outline' },
+const TAB_BAR: (Pick<IconProps, 'sf' | 'ion'> & { label: string })[] = [
+  { label: 'Home', sf: 'house.fill', ion: 'home' },
+  { label: 'Search', sf: 'magnifyingglass', ion: 'search-outline' },
+  { label: 'Timelines', sf: 'rectangle.split.1x2', ion: 'albums-outline' },
+  { label: 'Communities', sf: 'person.2', ion: 'people-outline' },
+  { label: 'Notifications', sf: 'bell', ion: 'notifications-outline' },
+  { label: 'Messages', sf: 'envelope', ion: 'mail-outline' },
 ];
 
 type HomeFeedProps = {
@@ -73,10 +74,10 @@ export function HomeFeed({ onAvatarPress }: HomeFeedProps) {
       </Pressable>
 
       <View style={[styles.tabBar, { paddingBottom: insets.bottom }]}>
-        {TAB_BAR.map((item, i) => (
-          <View key={item.sf} style={styles.tabBarItem}>
-            <Icon {...item} size={24} color={i === 0 ? x.text : '#D0D3D5'} />
-          </View>
+        {TAB_BAR.map(({ label, ...icon }, i) => (
+          <Pressable key={label} style={styles.tabBarItem} accessibilityRole="button" accessibilityLabel={label}>
+            <Icon {...icon} size={24} color={i === 0 ? x.text : '#D0D3D5'} />
+          </Pressable>
         ))}
       </View>
     </View>

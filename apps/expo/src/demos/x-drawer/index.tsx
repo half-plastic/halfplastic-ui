@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { SwipeHint } from '@/components/hint';
 import { DISPLAY_CORNER_RADIUS } from '@/utils/display-corner-radius';
 import { DrawerMenu } from './drawer-menu';
 import { HomeFeed } from './home-feed';
@@ -47,7 +48,7 @@ const OVERDRAG_RESISTANCE = 0.12;
  * React doesn't re-render this screen while the drawer moves.
  */
 export function XDrawerScreen() {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const drawerWidth = Math.round(width * DRAWER_RATIO);
 
   const offset = useSharedValue(0);
@@ -163,6 +164,7 @@ export function XDrawerScreen() {
             <HomeFeed onAvatarPress={() => animateTo(true)} />
             <Animated.View pointerEvents="none" style={[styles.dim, dimStyle]} />
             <CloseCatcher isOpen={isOpen} onClose={close} />
+            <DrawerHint offset={offset} y={height * 0.52} />
           </Animated.View>
 
           {/* The edge line rides with the feed but sits outside its clipping
@@ -211,6 +213,18 @@ function CloseCatcher({
       <View style={StyleSheet.absoluteFill} accessibilityLabel="Close menu" />
     </GestureDetector>
   );
+}
+
+/** Gone for good once the feed has moved. Its own component, so that nothing else renders for it. */
+function DrawerHint({ offset, y }: { offset: SharedValue<number>; y: number }) {
+  const [found, setFound] = useState(false);
+  useAnimatedReaction(
+    () => offset.get() > 0,
+    (moved, before) => {
+      if (moved && !before) scheduleOnRN(setFound, true);
+    },
+  );
+  return <SwipeHint show={!found} on="dark" at={{ x: 74, y }} way="right" length={104} text="swipe right" />;
 }
 
 const styles = StyleSheet.create({

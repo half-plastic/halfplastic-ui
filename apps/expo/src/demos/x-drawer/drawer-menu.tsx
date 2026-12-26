@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
 import { Icon, type IconProps } from '@/components/icon';
 import { Avatar } from './avatar';
 import { x } from './theme';
@@ -30,10 +31,12 @@ export function DrawerMenu({ width }: { width: number }) {
   return (
     <View style={[styles.root, { width, paddingTop: insets.top + 12 }]}>
       <View style={styles.headerRow}>
-        <Avatar size={44} />
-        <View style={styles.more}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Your profile">
+          <Avatar size={44} />
+        </Pressable>
+        <Pressable hitSlop={8} style={styles.more} accessibilityRole="button" accessibilityLabel="More accounts">
           <Icon sf="ellipsis" ion="ellipsis-horizontal" size={16} color={x.text} weight="bold" />
-        </View>
+        </Pressable>
       </View>
 
       <View style={styles.nameRow}>
@@ -48,24 +51,24 @@ export function DrawerMenu({ width }: { width: number }) {
 
       <View style={styles.primary}>
         {PRIMARY.map((item) => (
-          <View key={item.label} style={styles.primaryItem}>
+          <Pressable key={item.label} style={styles.primaryItem} accessibilityRole="button" accessibilityLabel={item.label}>
             <View style={styles.iconSlot}>
               <Icon sf={item.sf} ion={item.ion} size={24} color={x.text} />
             </View>
             <Text style={styles.primaryLabel}>{item.label}</Text>
-          </View>
+          </Pressable>
         ))}
       </View>
 
       <View style={styles.divider} />
 
       {SECONDARY.map((item) => (
-        <View key={item.label} style={styles.secondaryItem}>
+        <Pressable key={item.label} style={styles.secondaryItem} accessibilityRole="button" accessibilityLabel={item.label}>
           <View style={styles.iconSlot}>
             <Icon sf={item.sf} ion={item.ion} size={22} color={x.text} />
           </View>
           <Text style={styles.secondaryLabel}>{item.label}</Text>
-        </View>
+        </Pressable>
       ))}
     </View>
   );
