@@ -120,11 +120,6 @@ export function Settings() {
           ) : null}
         </Group>
 
-        <Group title="Inspiration">
-          <Row title="Make It Animated" value="makeitanimated.dev" end="out" onPress={() => openPage('https://makeitanimated.dev/')} />
-          <Row title="rnmotion" value="rnmotion.dev" end="out" onPress={() => openPage('https://rnmotion.dev/')} />
-        </Group>
-
         <Group
           title="Credits"
           note="The apps these animations were studied from. Names and pictures belong to their owners, and the gallery is not affiliated with them.">
