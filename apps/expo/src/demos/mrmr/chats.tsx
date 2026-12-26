@@ -8,6 +8,8 @@ import Animated, {
   FadeIn,
   FadeOut,
   LinearTransition,
+  useAnimatedProps,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -25,6 +27,9 @@ import { mr } from './theme';
 
 const HAS_GLASS = process.env.EXPO_OS === 'ios' && isLiquidGlassAvailable();
 const HEADER = 50;
+/** How far the list scrolls before the bar over it is fully blurred. */
+const BLUR_IN = 24;
+const AnimatedBlur = Animated.createAnimatedComponent(BlurView);
 const FILTERS = ['All', 'Communities', 'DMs'] as const;
 type Filter = (typeof FILTERS)[number];
 const OPEN = { duration: 420, dampingRatio: 1 } as const;
@@ -50,6 +55,13 @@ export function Chats({ communities, dms, onOpenRoom, onOpenDm }: Props) {
   const [filter, setFilter] = useState<Filter>('All');
   const [expanded, setExpanded] = useState<string | null>(null);
   const headerH = insets.top + HEADER;
+  // The dark blur is a little grey by itself, so at rest there is none and the bar is as black as the page.
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.set(e.contentOffset.y);
+  });
+  const blur = useAnimatedProps(() => ({ intensity: 15 * Math.min(1, Math.max(0, scrollY.get() / BLUR_IN)) }));
+  const shade = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, scrollY.get() / BLUR_IN)) }));
 
   const items: Item[] = [
     ...dms.map((dm): Item => ({ kind: 'dm', dm, last: lastOf(dm.messages) })),
@@ -77,7 +89,9 @@ export function Chats({ communities, dms, onOpenRoom, onOpenDm }: Props) {
 
   return (
     <View style={styles.root}>
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: headerH, paddingBottom: insets.bottom + 110 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
@@ -119,9 +133,9 @@ export function Chats({ communities, dms, onOpenRoom, onOpenDm }: Props) {
             </Animated.View>
           ),
         )}
-      </ScrollView>
+      </Animated.ScrollView>
 
-      {/* Progressive blur behind the title. */}
+      {/* Progressive blur behind the title, once something is behind it. */}
       <View pointerEvents="none" style={[styles.headerBlur, { height: headerH + 50 }]}>
         <MaskedView
           style={StyleSheet.absoluteFill}
@@ -132,8 +146,10 @@ export function Chats({ communities, dms, onOpenRoom, onOpenDm }: Props) {
               style={StyleSheet.absoluteFill}
             />
           }>
-          <LinearGradient colors={['#000', 'rgba(0,0,0,0.2)']} style={StyleSheet.absoluteFill} />
-          <BlurView intensity={15} tint="systemChromeMaterialDark" style={StyleSheet.absoluteFill} />
+          <AnimatedBlur animatedProps={blur} tint="systemChromeMaterialDark" style={StyleSheet.absoluteFill} />
+          <Animated.View style={[StyleSheet.absoluteFill, shade]}>
+            <LinearGradient colors={['#000', 'rgba(0,0,0,0.85)', 'rgba(0,0,0,0.3)']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+          </Animated.View>
         </MaskedView>
       </View>
       <View pointerEvents="none" style={[styles.header, { paddingTop: insets.top, height: headerH }]}>
