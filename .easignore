@@ -13,8 +13,8 @@
 .expo/
 .kotlin/
 .metro-health-check*
-/android
-/ios
+apps/expo/android/
+apps/expo/ios/
 dist/
 example
 expo-env.d.ts
