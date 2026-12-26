@@ -11,6 +11,9 @@
       "bundleIdentifier": "dev.halfplastic.ui",
       "infoPlist": {
         "CADisableMinimumFrameDurationOnPhone": true
+      },
+      "config": {
+        "usesNonExemptEncryption": false
       }
     },
     "android": {
@@ -47,6 +50,18 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#161616"
+    "backgroundColor": "#161616",
+    "extra": {
+      "eas": {
+        "projectId": "4056b75b-5b2b-4a00-bf54-2152f5ddb22b"
+      }
+    },
+    "owner": "avichandra",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/4056b75b-5b2b-4a00-bf54-2152f5ddb22b"
+    }
   }
 }
