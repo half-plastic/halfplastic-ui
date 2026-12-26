@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import Animated, { cubicBezier } from 'react-native-reanimated';
 
+import { Pressable, type PressableProps } from '@/components/pressable';
 import { motion } from '@/theme';
 
 const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);

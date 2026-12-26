@@ -1,15 +1,23 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
 import { HOME_BLUE } from './constants';
+import type { HomeButtonProps } from './types';
 
-type Props = { size: number; onPress: () => void };
-
-/** Fallback where there's no liquid glass (Android, web, iOS < 26): a solid blue disc. */
-export function FlatHomeButton({ size, onPress }: Props) {
+/** Fallback where there's no liquid glass (Android, web, iOS < 26): a solid blue disc. Holding it lists the options in a dialog. */
+export function FlatHomeButton({ size, onPress, options }: HomeButtonProps) {
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={() =>
+        Alert.alert(
+          'halfplastic ui',
+          undefined,
+          options.map(({ label, onPress: run }) => ({ text: label, onPress: run })),
+          { cancelable: true },
+        )
+      }
       accessibilityRole="button"
       accessibilityLabel="Back to all animations"
       style={({ pressed }) => [

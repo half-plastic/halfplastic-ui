@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -11,11 +10,21 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import * as Haptics from '@/utils/haptics';
+import { HOME_EDGE as EDGE, HOME_SIZE as SIZE, HOME_START } from './constants';
 import { GlassHomeButton } from './glass-button';
+import type { HomeOption } from './types';
 
-const SIZE = 58;
-const EDGE = 14;
 const SNAP = { duration: 450, dampingRatio: 0.78 } as const;
+
+type Props = {
+  startAt?: number;
+  options?: HomeOption[];
+  /** A finger has started to drag it. */
+  onDrag?: () => void;
+  /** It is about to go home. */
+  onHome?: () => void;
+};
 
 function goHome() {
   if (router.canGoBack()) router.back();
@@ -29,12 +38,14 @@ function snapHaptic() {
 /**
  * The way out of a full-screen demo. Sits above everything, can be dragged
  * out of the way, and snaps to the nearest side so it never parks on content.
+ * `startAt` is how far down the screen it starts, from 0 to 1. Holding it
+ * offers going home and whatever `options` add.
  *
  * The tap and its press feedback belong to the button itself (native liquid
  * glass on iOS 26+); this wrapper only adds the drag. Once the pan activates
  * it cancels the button's touch, so a drag never also counts as a tap.
  */
-export function FloatingHomeButton() {
+export function FloatingHomeButton({ startAt = HOME_START, options = [], onDrag, onHome }: Props) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
@@ -44,10 +55,15 @@ export function FloatingHomeButton() {
   const rightX = width - SIZE - EDGE;
 
   const x = useSharedValue(rightX);
-  const y = useSharedValue(height * 0.64);
+  const y = useSharedValue(height * startAt);
   const originX = useSharedValue(0);
   const originY = useSharedValue(0);
   const lift = useSharedValue(1);
+
+  const leave = () => {
+    onHome?.();
+    goHome();
+  };
 
   const pan = usePanGesture({
     minDistance: 6,
@@ -56,6 +72,7 @@ export function FloatingHomeButton() {
       originX.set(x.get() - e.translationX);
       originY.set(y.get() - e.translationY);
       lift.set(withTiming(1.1, { duration: 160 }));
+      if (onDrag) scheduleOnRN(onDrag);
     },
     onUpdate: (e) => {
       'worklet';
@@ -83,7 +100,7 @@ export function FloatingHomeButton() {
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.container, animatedStyle]}>
-        <GlassHomeButton size={SIZE} onPress={goHome} />
+        <GlassHomeButton size={SIZE} onPress={leave} options={[{ label: 'Go home', sf: 'house', onPress: leave }, ...options]} />
       </Animated.View>
     </GestureDetector>
   );
