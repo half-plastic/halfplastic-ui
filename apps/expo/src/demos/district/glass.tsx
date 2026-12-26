@@ -1,7 +1,9 @@
 import { GlassView, isLiquidGlassAvailable, type GlassStyle } from 'expo-glass-effect';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+
+import { Pressable } from '@/components/pressable';
 
 export const HAS_GLASS = process.env.EXPO_OS === 'ios' && isLiquidGlassAvailable();
 
@@ -22,6 +24,7 @@ function useGlassAppear(delay: number) {
 type Props = {
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
+  /** Names the button. Glass with neither a label nor `onPress` is only a surface, and its children take the touches. */
   label?: string;
   children?: ReactNode;
   /** ms after mount before the glass materialises; -1 = there from the start. */
@@ -35,12 +38,13 @@ type Props = {
 export function Glass({ style, onPress, label, children, appearDelay = -1, interactive = true, tint }: Props) {
   const glassStyle = useGlassAppear(appearDelay);
   const shown = glassStyle !== 'none';
+  const isButton = !!onPress || !!label;
   const content = (
     <Animated.View
       key={shown ? 'on' : 'off'}
       entering={appearDelay >= 0 ? FadeIn.duration(220) : undefined}
       style={[styles.fill, styles.center, !shown && styles.hidden]}
-      pointerEvents="none">
+      pointerEvents={isButton ? 'none' : 'box-none'}>
       {children}
     </Animated.View>
   );
@@ -58,7 +62,7 @@ export function Glass({ style, onPress, label, children, appearDelay = -1, inter
       {content}
     </View>
   );
-  if (!onPress) return surface;
+  if (!isButton) return surface;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}>
       {surface}

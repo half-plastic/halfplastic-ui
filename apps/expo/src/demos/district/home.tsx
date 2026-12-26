@@ -2,10 +2,11 @@ import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ViewInstance } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View, type ViewInstance } from 'react-native';
 import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
 import { hypeLabel, movies, spotlight, type Movie } from './data';
 import { Glass, GlassCircle } from './glass';
@@ -20,7 +21,7 @@ const FILTERS = ['Hindi', 'English', 'New Releases'] as const;
 type Filter = (typeof FILTERS)[number];
 
 type Props = {
-  onOpenMovie: (list: Movie[], index: number, from: Rect) => void;
+  onOpenMovie: (list: Movie[], index: number, from: Rect, source: ViewInstance | null) => void;
   onBook: (movie: Movie) => void;
   registerTile: (id: string, view: ViewInstance | null) => void;
   hyped: Set<string>;
@@ -50,8 +51,8 @@ export function Home({ onOpenMovie, onBook, registerTile, hyped, toggleHype }: P
 
   const open = (m: Movie, from: ViewInstance | null) => {
     const i = list.indexOf(m);
-    if (!from) return onOpenMovie(list, i, { x: W / 2 - 60, y: 300, width: 120, height: 180 });
-    from.measureInWindow((x, y0, width, height) => onOpenMovie(list, i, { x, y: y0, width, height }));
+    if (!from) return onOpenMovie(list, i, { x: W / 2 - 60, y: 300, width: 120, height: 180 }, null);
+    from.measureInWindow((x, y0, width, height) => onOpenMovie(list, i, { x, y: y0, width, height }, from));
   };
 
   return (
@@ -73,11 +74,11 @@ export function Home({ onOpenMovie, onBook, registerTile, hyped, toggleHype }: P
 
         <Text style={[styles.h1, { marginTop: 30 }]}>All movies</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          <View style={styles.chip}>
+          <Pressable style={styles.chip} accessibilityRole="button" accessibilityLabel="Filters">
             <Icon sf="slider.horizontal.3" ion="options-outline" size={13} color={ds.text} />
             <Text style={styles.chipText}>Filters</Text>
             <Icon sf="chevron.down" ion="chevron-down" size={10} color={ds.text} weight="semibold" />
-          </View>
+          </Pressable>
           {FILTERS.map((f) => {
             const on = filter === f;
             return (
@@ -115,10 +116,10 @@ export function Home({ onOpenMovie, onBook, registerTile, hyped, toggleHype }: P
         </GlassCircle>
         <View style={{ flex: 1, marginLeft: 10 }}>
           <Text style={styles.headerTitle}>Movies</Text>
-          <View style={styles.location}>
+          <Pressable hitSlop={8} style={styles.location} accessibilityRole="button" accessibilityLabel="Change location">
             <Text style={styles.headerSub}>Pocket C3</Text>
             <Icon sf="chevron.down" ion="chevron-down" size={9} color={ds.textSecondary} weight="semibold" />
-          </View>
+          </Pressable>
         </View>
         <GlassCircle size={40} label="Profile">
           <Icon sf="person.fill" ion="person" size={18} color="#C9C8CE" />
@@ -260,10 +261,15 @@ function TabBar({ bottom }: { bottom: number }) {
       <Glass style={styles.tabBar} interactive={false}>
         <View style={styles.tabRow}>
           {TABS.map((t, i) => (
-            <View key={t.label} style={[styles.tab, i === 0 && styles.tabOn]}>
+            <Pressable
+              key={t.label}
+              style={[styles.tab, i === 0 && styles.tabOn]}
+              accessibilityRole="button"
+              accessibilityLabel={t.label}
+              accessibilityState={{ selected: i === 0 }}>
               <Icon sf={t.sf} ion={t.ion} size={21} color={i === 0 ? ds.text : ds.textSecondary} />
               <Text style={[styles.tabText, i === 0 && { color: ds.text }]}>{t.label}</Text>
-            </View>
+            </Pressable>
           ))}
         </View>
       </Glass>
@@ -293,7 +299,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
   headerTitle: { color: ds.text, fontFamily: font.semibold, fontSize: 17 },
-  location: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
+  location: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
   headerSub: { color: ds.textSecondary, fontFamily: font.regular, fontSize: 13.5 },
   h1: { color: ds.text, fontFamily: font.semibold, fontSize: 21, marginLeft: SIDE },
   chips: { paddingHorizontal: SIDE, gap: 8, paddingTop: 16, paddingBottom: 18 },

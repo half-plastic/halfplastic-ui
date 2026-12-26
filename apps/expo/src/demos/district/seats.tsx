@@ -1,6 +1,5 @@
-import * as Haptics from 'expo-haptics';
 import { memo, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
 import Animated, {
   FadeIn,
@@ -17,7 +16,9 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Path, Stop, LinearGradient as SvgGradient } from 'react-native-svg';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
+import * as Haptics from '@/utils/haptics';
 import { COLS_LEFT, COLS_RIGHT, days, seatMap, type Movie, type Section, type Show, type Theatre } from './data';
 import { ds, font } from './theme';
 
@@ -110,10 +111,10 @@ export function Seats({ movie, theatre, show: initialShow, day, onBack }: Props)
             {theatre.name}, {theatre.area}
           </Text>
         </View>
-        <View style={styles.share}>
+        <Pressable hitSlop={8} style={styles.share} accessibilityRole="button" accessibilityLabel="Share seat map">
           <Icon sf="square.and.arrow.up" ion="share-outline" size={17} color={ds.text} />
           <Text style={styles.shareText}>Share{'\n'}seat map</Text>
-        </View>
+        </Pressable>
       </View>
 
       <View style={styles.times}>

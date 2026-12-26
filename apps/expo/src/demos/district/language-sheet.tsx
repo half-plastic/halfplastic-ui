@@ -1,9 +1,10 @@
 import { BottomSheet, RNHostView } from '@expo/ui';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { GestureHandlerRootView, Pressable } from 'react-native-gesture-handler';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 
+import { GesturePressable as Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
 import type { Movie } from './data';
 import { sheetModifiers } from './sheet-modifiers';

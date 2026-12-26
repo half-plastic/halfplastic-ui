@@ -11,7 +11,8 @@ import { Seats } from './seats';
 import { Showtimes } from './showtimes';
 import { ds } from './theme';
 
-type Open = { list: Movie[]; index: number; from: Rect; key: number };
+/** `source` is the poster that was tapped: a movie in the spotlight has a tile further down as well. */
+type Open = { list: Movie[]; index: number; from: Rect; source: ViewInstance | null; key: number };
 type Route =
   | { kind: 'showtimes'; movie: Movie; language: string }
   | { kind: 'seats'; movie: Movie; theatre: Theatre; show: Show; day: number };
@@ -44,7 +45,8 @@ export function DistrictScreen() {
   };
   const measureTile = (id: string) =>
     new Promise<Rect | null>((resolve) => {
-      const v = tiles.current.get(id);
+      const tapped = open && open.list[open.index]?.id === id ? open.source : null;
+      const v = tapped ?? tiles.current.get(id);
       if (!v) return resolve(null);
       v.measureInWindow((x, y, w, h) => resolve(w > 0 ? { x, y, width: w, height: h } : null));
     });
@@ -63,7 +65,7 @@ export function DistrictScreen() {
     <View style={styles.root}>
       <StatusBar style="light" animated />
       <Home
-        onOpenMovie={(list, index, from) => setOpen({ list, index, from, key: Date.now() })}
+        onOpenMovie={(list, index, from, source) => setOpen({ list, index, from, source, key: Date.now() })}
         onBook={book}
         registerTile={registerTile}
         hyped={hyped}

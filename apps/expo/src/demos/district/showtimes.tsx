@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
 import { days, theatresFor, type Movie, type Show, type Theatre } from './data';
 import { GlassCircle } from './glass';
@@ -125,7 +126,7 @@ export function Showtimes({ movie, language, hyped, onHype, onBack, onPickShow }
                       {t.logo.text}
                     </Text>
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <Pressable style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={`${t.name}, ${t.area}`}>
                     <Text style={styles.theatreName} numberOfLines={2}>
                       {t.name}, {t.area}{' '}
                       <Icon sf="chevron.right" ion="chevron-forward" size={10} color={ds.text} weight="semibold" />
@@ -146,7 +147,7 @@ export function Showtimes({ movie, language, hyped, onHype, onBack, onPickShow }
                         {t.cancellable ? 'Cancellation available' : 'Non-cancellable'}
                       </Text>
                     </View>
-                  </View>
+                  </Pressable>
                   <Pressable
                     hitSlop={8}
                     onPress={() =>
@@ -198,11 +199,11 @@ export function Showtimes({ movie, language, hyped, onHype, onBack, onPickShow }
 
 function Chip({ label, icon, caret }: { label: string; icon?: boolean; caret?: boolean }) {
   return (
-    <View style={styles.chip}>
+    <Pressable style={styles.chip} accessibilityRole="button" accessibilityLabel={label}>
       {icon && <Icon sf="slider.horizontal.3" ion="options-outline" size={13} color={ds.text} />}
       <Text style={styles.chipText}>{label}</Text>
       {caret && <Icon sf="chevron.down" ion="chevron-down" size={9} color={ds.text} weight="semibold" />}
-    </View>
+    </Pressable>
   );
 }
 

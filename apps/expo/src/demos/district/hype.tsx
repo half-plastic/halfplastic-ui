@@ -1,8 +1,9 @@
-import * as Haptics from 'expo-haptics';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
+import * as Haptics from '@/utils/haptics';
 import { ds } from './theme';
 
 /** The little flame you tap to say you're hyped for a movie. */

@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { memo, useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -16,6 +16,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
 import { DISPLAY_CORNER_RADIUS } from '@/utils/display-corner-radius';
 import { genreEmoji, hypeLabel, type Movie } from './data';
@@ -237,11 +238,11 @@ export const MoviePage = memo(function MoviePage({
 
           <View style={styles.genres}>
             {movie.genres.map((g) => (
-              <View key={g} style={styles.genre}>
+              <Pressable key={g} style={styles.genre} accessibilityRole="button" accessibilityLabel={g}>
                 <Text style={styles.genreText}>
                   {genreEmoji[g] ?? '🎞️'} {g}
                 </Text>
-              </View>
+              </Pressable>
             ))}
           </View>
         </View>
@@ -264,7 +265,7 @@ export const MoviePage = memo(function MoviePage({
         <Text style={styles.h2}>Cast and crew</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.hList, { gap: 22 }]}>
           {movie.cast.map((c) => (
-            <View key={c.name} style={styles.cast}>
+            <Pressable key={c.name} style={styles.cast} accessibilityRole="button" accessibilityLabel={c.name}>
               <Image source={c.photo} style={styles.castPhoto} contentFit="cover" />
               <View style={{ width: 96 }}>
                 <Text style={styles.castName} numberOfLines={2}>
@@ -274,7 +275,7 @@ export const MoviePage = memo(function MoviePage({
                   {c.role}
                 </Text>
               </View>
-            </View>
+            </Pressable>
           ))}
         </ScrollView>
 
