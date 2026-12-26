@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -10,6 +10,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Pressable } from '@/components/pressable';
 import { POP, POP_OUT, SCRIM_IN, t } from './theme';
 import { useKeyboardHeight } from './ui';
 
@@ -90,7 +91,7 @@ export function Popup({
   return (
     <Animated.View style={StyleSheet.absoluteFill} pointerEvents={visible ? 'auto' : 'none'}>
       <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, scrimStyle]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} />
+        <Pressable haptic={false} style={StyleSheet.absoluteFill} onPress={onDismiss} />
       </Animated.View>
       <Animated.View
         pointerEvents="box-none"

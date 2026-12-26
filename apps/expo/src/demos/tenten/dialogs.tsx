@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/pressable';
 import { Popup } from './popup';
 import { font, t } from './theme';
 import { Pill } from './ui';
@@ -134,9 +135,10 @@ export function DangerSheet({
 }) {
   return (
     <Popup visible={visible} onDismiss={onClose} placement="attached" fromY={420} fromScale={1}>
-      <View style={styles.dangerIcon}>
+      {/* Only the sheet's emblem, but an X in a circle gets tapped, so it ticks. */}
+      <Pressable style={styles.dangerIcon} accessible={false}>
         <Ionicons name="close" size={30} color="#fff" />
-      </View>
+      </Pressable>
       <Text style={styles.dangerTitle}>what do you want to do?</Text>
       <View style={styles.dangerActions}>
         <DarkPill label="go on silent mode" onPress={onSilent} />

@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, useNativeGesture, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
@@ -18,7 +17,9 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Pressable } from '@/components/pressable';
 import { DISPLAY_CORNER_RADIUS } from '@/utils/display-corner-radius';
+import * as Haptics from '@/utils/haptics';
 import { TenTenLogo } from './logo';
 import { Avatar, ProfileContent, type Friend } from './profile';
 import { font, t } from './theme';
@@ -225,10 +226,10 @@ function Camera({
       </Pressable>
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 34 }]}>
-        <View style={styles.nameRow}>
+        <Pressable style={styles.nameRow} accessibilityRole="button" accessibilityLabel={friend.name}>
           <Text style={styles.name}>👋 {friend.name}</Text>
           <Ionicons name="chevron-down" size={18} color="#fff" style={styles.nameChevron} />
-        </View>
+        </Pressable>
         <View style={styles.bubble}>
           <Text style={styles.bubbleText}>{talking ? 'talking…' : 'hold to talk'}</Text>
           <View style={styles.bubbleTail} />

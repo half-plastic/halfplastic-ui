@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
+import * as Haptics from '@/utils/haptics';
 import { TenTenLogo } from './logo';
 import { font, t } from './theme';
 
@@ -135,16 +136,20 @@ export function ProfileContent({
   return (
     <View style={{ paddingTop: insets.top + 4, paddingBottom: insets.bottom + 24 }}>
       <View style={styles.topBar}>
-        <Ionicons name="search" size={23} color="#fff" />
-        <Ionicons name="settings-sharp" size={22} color="#fff" />
+        <Pressable hitSlop={12} accessibilityRole="button" accessibilityLabel="Search">
+          <Ionicons name="search" size={23} color="#fff" />
+        </Pressable>
+        <Pressable hitSlop={12} accessibilityRole="button" accessibilityLabel="Settings">
+          <Ionicons name="settings-sharp" size={22} color="#fff" />
+        </Pressable>
       </View>
 
       <View style={styles.me}>
         <View>
           <Avatar friend={me} size={96} />
-          <View style={styles.pencil}>
+          <Pressable style={styles.pencil} hitSlop={10} accessibilityRole="button" accessibilityLabel="Edit photo">
             <Ionicons name="pencil" size={13} color="#fff" />
-          </View>
+          </Pressable>
         </View>
         <Text style={styles.name}>{me.name}</Text>
         <Pressable
@@ -189,12 +194,14 @@ export function ProfileContent({
           <View key={f.name} style={styles.friend}>
             <Avatar friend={f} size={40} />
             <Text style={styles.friendName}>{f.name}</Text>
-            <Ionicons name="ellipsis-horizontal" size={18} color="#6F6F6F" />
+            <Pressable hitSlop={12} accessibilityRole="button" accessibilityLabel={`More for ${f.name}`}>
+              <Ionicons name="ellipsis-horizontal" size={18} color="#6F6F6F" />
+            </Pressable>
           </View>
         ))}
       </View>
 
-      <View style={styles.powerMoves}>
+      <Pressable style={styles.powerMoves} accessibilityRole="button" accessibilityLabel="Power moves">
         <View style={styles.cardText}>
           <Text style={styles.powerTitle}>power moves</Text>
           <Text style={styles.cardSub}>see how everything works on ten ten</Text>
@@ -202,7 +209,7 @@ export function ProfileContent({
         <View style={styles.tiktok}>
           <Ionicons name="logo-tiktok" size={22} color="#000" />
         </View>
-      </View>
+      </Pressable>
 
       <View style={styles.rows}>
         <Row icon="pencil" tint="#2E8BFF" label="edit profile" trailing="more" />

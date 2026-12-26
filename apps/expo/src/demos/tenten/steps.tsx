@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -11,6 +10,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { Pressable } from '@/components/pressable';
+import * as Haptics from '@/utils/haptics';
 import { CheckCircle, GoogleG, Tick } from './icons';
 import { TenTenLogo } from './logo';
 import { font, t } from './theme';
@@ -152,7 +153,10 @@ export function OptionsStep({
             onPress={onEmail}
           />
           <Text style={styles.terms}>
-            by continuing you agree to our{'\n'}terms & privacy ↗
+            by continuing you agree to our{'\n'}
+            <Text onPress={Haptics.withTap()} suppressHighlighting accessibilityRole="link">
+              terms & privacy ↗
+            </Text>
           </Text>
         </View>
       }
@@ -292,7 +296,7 @@ export function CodeStep({
         </Animated.View>
       </View>
 
-      <Pressable style={styles.boxes} onPress={() => inputRef.current?.focus()}>
+      <Pressable haptic={false} style={styles.boxes} onPress={() => inputRef.current?.focus()}>
         {Array.from({ length: CODE_LENGTH }, (_, i) => {
           const current = i === code.length && !verifying;
           return (
