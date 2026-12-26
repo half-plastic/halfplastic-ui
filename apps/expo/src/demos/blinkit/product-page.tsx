@@ -1,26 +1,28 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { memo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   FadeOut,
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
+  useSharedValue,
   withSpring,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
 import { DISPLAY_CORNER_RADIUS } from '@/utils/display-corner-radius';
-import { HERO_SLIDES, HeroSlide, ProductArt } from './art';
+import { HeroPack, HeroSlide, slideIsDark } from './art';
 import { Dots, Eta, offPercent, Skeleton, Stars, VegMark } from './bits';
 import { AddToCart } from './cart';
-import { products, type Product } from './data';
+import { brandByName, shelvesFor, type Product } from './data';
 import { GlassCircle } from './glass';
-import { ProductTile } from './product-tile';
+import { ProductTile, useTiles, type OpenProduct } from './product-tile';
 import { bk } from './theme';
 
 /** Scroll past this and the card snaps out to fill the screen... */
@@ -48,8 +50,13 @@ type Props = {
   expand: SharedValue<number>;
   expanded: SharedValue<boolean>;
   loading: boolean;
+  /** Build the parts you have to scroll or swipe to see: the shelves and the other pictures. */
+  full: boolean;
+  /** The pack is on screen, so the card can start zooming out of its tile. */
+  onPackDisplay: () => void;
   onClose: () => void;
   onExpandedChange: (expanded: boolean) => void;
+  onOpenProduct: OpenProduct;
 };
 
 /**
@@ -70,20 +77,30 @@ export const ProductPage = memo(function ProductPage({
   expand,
   expanded,
   loading,
+  full,
+  onPackDisplay,
   onClose,
   onExpandedChange,
+  onOpenProduct,
 }: Props) {
   const insets = useSafeAreaInsets();
   const [unitIndex, setUnitIndex] = useState(product.defaultUnit);
   const [slide, setSlide] = useState(0);
+  // Once built they stay, or they'd be rebuilt on the way back.
+  const [built, setBuilt] = useState(full);
+  if (full && !built) setBuilt(true);
+  const scrollY = useSharedValue(0);
   const unit = product.units[unitIndex];
+  const brand = brandByName[product.brand];
+  const shelves = shelvesFor(product);
   const heroH = Math.round(width * 1.02);
   const radiusCollapsed = CARD_RADIUS / cardScale;
 
   const onScroll = useAnimatedScrollHandler({
     onScroll: (e) => {
-      if (active.get() !== index) return;
       const y = e.contentOffset.y;
+      scrollY.set(y);
+      if (active.get() !== index) return;
       if (!expanded.get() && y > EXPAND_AT) {
         expanded.set(true);
         expand.set(withSpring(1, EXPAND_SPRING));
@@ -114,6 +131,13 @@ export const ProductPage = memo(function ProductPage({
     };
   });
 
+  // Past the top the pictures stretch up to fill the gap, so a hard fling
+  // back up never bounces the bare page into view.
+  const heroStyle = useAnimatedStyle(() => {
+    const over = Math.max(0, -scrollY.get());
+    return { transform: [{ translateY: -over / 2 }, { scale: 1 + over / heroH }] };
+  });
+
   const buttonsStyle = useAnimatedStyle(() => {
     const e = active.get() === index ? expand.get() : 0;
     return { transform: [{ translateY: interpolate(e, [0, 1], [14, insets.top + 1]) }] };
@@ -142,15 +166,23 @@ export const ProductPage = memo(function ProductPage({
         contentContainerStyle={{ paddingBottom: 140 + insets.bottom }}>
         {/* hero carousel */}
         <View style={{ height: heroH }}>
-          <ScrollView
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={(e) => setSlide(Math.round(e.nativeEvent.contentOffset.x / width))}>
-            {Array.from({ length: HERO_SLIDES }, (_, i) => (
-              <HeroSlide key={i} product={product} index={i} width={width} height={heroH} />
-            ))}
-          </ScrollView>
+          <Animated.View style={[{ height: heroH }, heroStyle]}>
+            <LinearGradient colors={product.hero} style={StyleSheet.absoluteFill} />
+            <ScrollView
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={(e) => setSlide(Math.round(e.nativeEvent.contentOffset.x / width))}>
+              {/* the other pictures wait for the card to land, so the flight only decodes one */}
+              {product.slides.map((_, i) =>
+                i === 0 || (built && !loading) ? (
+                  <HeroSlide key={i} product={product} index={i} width={width} height={heroH} />
+                ) : (
+                  <View key={i} style={{ width }} />
+                ),
+              )}
+            </ScrollView>
+          </Animated.View>
           <LinearGradient
             pointerEvents="none"
             colors={['rgba(243,244,251,0)', bk.pageBg]}
@@ -164,7 +196,9 @@ export const ProductPage = memo(function ProductPage({
                 </View>
               )}
             </View>
-            <Dots count={HERO_SLIDES + 2} active={slide} light />
+            {product.slides.length > 1 && (
+              <Dots count={product.slides.length} active={slide} hero={slideIsDark(product, slide) ? 'onDark' : 'onLight'} />
+            )}
             <View style={{ width: 40, alignItems: 'flex-end' }}>
               <VegMark size={15} />
             </View>
@@ -175,9 +209,9 @@ export const ProductPage = memo(function ProductPage({
         <View style={styles.facts}>
           <Fact label="Flavour" value={product.flavour} />
           <Fact label="Shelf Life" value={product.shelfLife} />
-          <View style={styles.details}>
+          <Pressable style={styles.details} accessibilityRole="button" accessibilityLabel="View details">
             <Text style={styles.detailsText}>View{'\n'}details</Text>
-          </View>
+          </Pressable>
         </View>
 
         {/* title, units, brand */}
@@ -190,7 +224,13 @@ export const ProductPage = memo(function ProductPage({
           </View>
           <Text style={styles.title}>{product.name}</Text>
           <Text style={styles.selectUnit}>Select Unit</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.units} style={styles.unitsScroll}>
+          {/* with nothing to scroll it lets go of the swipe, which then moves the cards */}
+          <ScrollView
+            horizontal
+            alwaysBounceHorizontal={false}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.units}
+            style={styles.unitsScroll}>
             {product.units.map((u, i) => {
               const on = i === unitIndex;
               const uo = offPercent(u.price, u.mrp);
@@ -217,10 +257,10 @@ export const ProductPage = memo(function ProductPage({
             <View style={styles.dash} />
             <View style={[styles.notch, { right: -8 }]} />
           </View>
-          <View style={styles.brandRow}>
-            <View style={[styles.brandLogo, { backgroundColor: product.art.color }]}>
-              <Text style={[styles.brandLogoText, { color: product.art.accent }]} numberOfLines={1} adjustsFontSizeToFit>
-                {product.art.brand}
+          <Pressable style={styles.brandRow} accessibilityRole="button" accessibilityLabel={`Explore all ${product.brand} products`}>
+            <View style={[styles.brandLogo, { backgroundColor: brand.color }]}>
+              <Text style={[styles.brandLogoText, { color: brand.fg }]} numberOfLines={1} adjustsFontSizeToFit>
+                {brand.name}
               </Text>
             </View>
             <View style={{ flex: 1 }}>
@@ -228,23 +268,27 @@ export const ProductPage = memo(function ProductPage({
               <Text style={styles.brandSub}>Explore all products</Text>
             </View>
             <Icon sf="chevron.right" ion="chevron-forward" size={14} color={bk.text} weight="medium" />
-          </View>
+          </Pressable>
         </View>
 
-        <View style={[styles.card, styles.rowCard]}>
+        <Pressable style={[styles.card, styles.rowCard]} accessibilityRole="button" accessibilityLabel="72 hours only replacement">
           <Icon sf="arrow.triangle.2.circlepath" ion="refresh" size={18} color="#4A4A4A" />
           <Text style={styles.rowCardText}>72 hours only replacement</Text>
           <Icon sf="chevron.right" ion="chevron-forward" size={14} color={bk.text} weight="medium" />
-        </View>
+        </Pressable>
 
-        <Shelf title="Similar products" items={products.filter((p) => p.id !== product.id).slice(0, 6)} />
-        <Shelf title="Top products in this category" items={products.filter((p) => p.id !== product.id).slice(6)} seeAll />
+        {built && (
+          <>
+            <Shelf title="Similar products" items={shelves.similar} onOpenProduct={onOpenProduct} />
+            <Shelf title="Top products in this category" items={shelves.top} onOpenProduct={onOpenProduct} seeAll />
+          </>
+        )}
       </Animated.ScrollView>
 
       {loading && (
         <Animated.View exiting={FadeOut.duration(260)} style={[StyleSheet.absoluteFill, styles.skeleton]} pointerEvents="none">
-          <View style={{ height: heroH * 0.92, alignItems: 'center', justifyContent: 'center' }}>
-            <ProductArt art={product.art} size={heroH * 0.7} />
+          <View style={{ height: heroH * 0.92 }}>
+            <HeroPack product={product} width={width} onDisplay={onPackDisplay} />
           </View>
           <View style={{ paddingHorizontal: 20, gap: 10 }}>
             <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -318,26 +362,45 @@ function Fact({ label, value }: { label: string; value: string }) {
     <View style={styles.fact}>
       <Text style={styles.factLabel}>{label}</Text>
       <View style={styles.factValueWrap}>
-        <Text style={styles.factValue}>{value}</Text>
+        <Text style={styles.factValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+          {value}
+        </Text>
       </View>
     </View>
   );
 }
 
-function Shelf({ title, items, seeAll }: { title: string; items: Product[]; seeAll?: boolean }) {
+function Shelf({
+  title,
+  items,
+  onOpenProduct,
+  seeAll,
+}: {
+  title: string;
+  items: Product[];
+  onOpenProduct: OpenProduct;
+  seeAll?: boolean;
+}) {
+  const { register, measure } = useTiles();
   return (
     <View style={[styles.card, styles.shelf]}>
       <Text style={styles.shelfTitle}>{title}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelfRow}>
-        {items.map((p) => (
-          <ProductTile key={p.id} product={p} width={112} onOpen={() => {}} />
+        {items.map((p, i) => (
+          <ProductTile
+            key={p.id}
+            product={p}
+            width={112}
+            onOpen={(_, from) => onOpenProduct(items, i, from, measure)}
+            register={register}
+          />
         ))}
       </ScrollView>
       {seeAll && (
-        <View style={styles.seeAll}>
+        <Pressable style={styles.seeAll} accessibilityRole="button" accessibilityLabel="See all products">
           <Text style={styles.seeAllText}>See all products</Text>
           <Icon sf="arrowtriangle.right.fill" ion="caret-forward" size={7} color={bk.text} />
-        </View>
+        </Pressable>
       )}
     </View>
   );
@@ -350,7 +413,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 16,
     right: 16,
-    bottom: 64,
+    bottom: 54,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

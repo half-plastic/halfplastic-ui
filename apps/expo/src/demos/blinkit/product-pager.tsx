@@ -14,7 +14,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Product } from './data';
 import { ProductPage } from './product-page';
-import type { Rect } from './product-tile';
+import type { MeasureTile, OpenProduct, Rect } from './product-tile';
 import { bk } from './theme';
 
 /** Collapsed cards sit this far in from each side... */
@@ -24,15 +24,29 @@ const GAP = 8;
 const OPEN = { duration: 520, dampingRatio: 0.92 } as const;
 const CLOSE = { duration: 320, easing: Easing.bezier(0.4, 0, 0.2, 1) } as const;
 const LOAD_MS = 600;
+/** Longest the flight waits for the card's picture. */
+const PICTURE_WAIT_MS = 250;
+/**
+ * Cards kept built on each side of the current one, so a run of quick swipes
+ * never gets to one that isn't there yet.
+ */
+const REACH = 3;
+/** Once landed, the cards further out are added one step at a time. */
+const REACH_STEP_MS = 120;
+/** A card has to stay current this long before the ones beside it get their shelves. */
+const SETTLE_MS = 200;
 
 type Props = {
+  /** Handed back to `onExpandedChange` and `onClosed`. */
+  id: number;
   list: Product[];
   index: number;
   from: Rect;
-  /** Where the tile for `id` is now, so the card can fly home into it. */
-  measureTile: (id: string) => Promise<Rect | null>;
-  onExpandedChange: (expanded: boolean) => void;
-  onClosed: () => void;
+  measureTile: MeasureTile;
+  onExpandedChange: (id: number, expanded: boolean) => void;
+  /** A product on one of the page's shelves was tapped. */
+  onOpenProduct: OpenProduct;
+  onClosed: (id: number) => void;
 };
 
 /**
@@ -40,7 +54,7 @@ type Props = {
  * tapped tile; each card is a full-screen page drawn scaled down, and the
  * active one snaps up to fill the screen once you scroll into it.
  */
-export function ProductPager({ list, index, from, measureTile, onExpandedChange, onClosed }: Props) {
+export function ProductPager({ id, list, index, from, measureTile, onExpandedChange, onOpenProduct, onClosed }: Props) {
   const { width: W, height: H } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const cardScale = (W - SIDE * 2) / W;
@@ -50,25 +64,37 @@ export function ProductPager({ list, index, from, measureTile, onExpandedChange,
   const cardY = top - (H * (1 - cardScale)) / 2;
 
   const presented = useSharedValue(0);
+  const shown = useSharedValue(false);
   const leaving = useSharedValue(false);
   const origin = useSharedValue(from);
   const active = useSharedValue(index);
   const expand = useSharedValue(0);
   const expanded = useSharedValue(false);
   const [current, setCurrent] = useState(index);
+  const [settled, setSettled] = useState(index);
   const [isExpanded, setIsExpanded] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [ready, setReady] = useState(false);
   const [closing, setClosing] = useState(false);
   // Neighbours mount once the card has landed, so the flight's first frames
-  // aren't spent building three pages.
-  const [neighbours, setNeighbours] = useState(false);
+  // aren't spent building more than one page.
+  const [reach, setReach] = useState(0);
+
+  // The card opens over the tile, so it stays out of sight until its picture
+  // is drawn; otherwise the pack blinks out for a frame or two.
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), PICTURE_WAIT_MS);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
+    if (!ready) return;
+    shown.set(true);
     // Wait two frames for the page to be on screen before starting the clock,
     // otherwise the spring is already part-way through when it first draws.
     let raf = requestAnimationFrame(() => {
       raf = requestAnimationFrame(() => {
-        presented.set(withSpring(1, OPEN, (done) => done && scheduleOnRN(setNeighbours, true)));
+        presented.set(withSpring(1, OPEN, (done) => done && scheduleOnRN(setReach, 1)));
       });
     });
     const t = setTimeout(() => setLoading(false), LOAD_MS);
@@ -76,11 +102,22 @@ export function ProductPager({ list, index, from, measureTile, onExpandedChange,
       cancelAnimationFrame(raf);
       clearTimeout(t);
     };
-  }, [presented]);
+  }, [ready, presented, shown]);
+
+  useEffect(() => {
+    if (reach === 0 || reach === REACH) return;
+    const t = setTimeout(() => setReach(reach + 1), REACH_STEP_MS);
+    return () => clearTimeout(t);
+  }, [reach]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(current), SETTLE_MS);
+    return () => clearTimeout(t);
+  }, [current]);
 
   const expandedChange = (v: boolean) => {
     setIsExpanded(v);
-    onExpandedChange(v);
+    onExpandedChange(id, v);
   };
 
   const close = async () => {
@@ -89,24 +126,27 @@ export function ProductPager({ list, index, from, measureTile, onExpandedChange,
     leaving.set(true);
     expanded.set(false);
     expand.set(withTiming(0, CLOSE));
-    onExpandedChange(false);
-    const id = list[active.get()]?.id;
-    const rect = id ? await measureTile(id) : null;
+    onExpandedChange(id, false);
+    const product = list[active.get()];
+    const rect = product ? await measureTile(product.id) : null;
     // Off-screen tile (or none): shrink into the middle instead.
     origin.set(
-      rect && rect.y > -rect.height && rect.y < H
+      rect && rect.y > -rect.height && rect.y < H && rect.x > -rect.width / 2 && rect.x < W - rect.width / 2
         ? rect
         : { x: W * 0.3, y: H * 0.35, width: W * 0.4, height: W * 0.5 },
     );
-    presented.set(withTiming(0, CLOSE, (done) => done && scheduleOnRN(onClosed)));
+    presented.set(withTiming(0, CLOSE, (done) => done && scheduleOnRN(onClosed, id)));
   };
 
+  const count = list.length;
   const onScroll = useAnimatedScrollHandler({
     onScroll: (e) => {
-      active.set(Math.round(e.contentOffset.x / pitch));
-    },
-    onMomentumEnd: (e) => {
-      scheduleOnRN(setCurrent, Math.round(e.contentOffset.x / pitch));
+      const at = Math.min(count - 1, Math.max(0, Math.round(e.contentOffset.x / pitch)));
+      if (at === active.get()) return;
+      active.set(at);
+      // As the card crosses the middle, not when the scroll ends: catch it
+      // mid-glide with the next swipe and it never does.
+      scheduleOnRN(setCurrent, at);
     },
   });
 
@@ -124,7 +164,8 @@ export function ProductPager({ list, index, from, measureTile, onExpandedChange,
       // last moment of the flight home dissolves into the tile.
       opacity: leaving.get() ? interpolate(p, [0, 0.18], [0, 1], 'clamp') : 1,
       transform: [
-        { translateX: tx0 * (1 - p) },
+        // Parked off screen, not transparent: glass won't draw under a see-through parent.
+        { translateX: tx0 * (1 - p) + (shown.get() ? 0 : W * 3) },
         { translateY: ty0 * (1 - p) },
         { scale: k0 + (1 - k0) * p },
       ],
@@ -149,7 +190,7 @@ export function ProductPager({ list, index, from, measureTile, onExpandedChange,
           contentContainerStyle={{ paddingHorizontal: pad }}>
           {list.map((p, i) => (
             <View key={p.id} style={[styles.slot, { width: pitch, height: H }]}>
-              {i === index || (neighbours && Math.abs(i - current) <= 1) ? (
+              {Math.abs(i - current) <= reach ? (
                 <View style={[styles.pageAnchor, { left: (pitch - W) / 2, width: W, height: H }]}>
                   <ProductPage
                     product={p}
@@ -163,8 +204,11 @@ export function ProductPager({ list, index, from, measureTile, onExpandedChange,
                     expand={expand}
                     expanded={expanded}
                     loading={loading && i === index}
+                    full={Math.abs(i - settled) <= 1}
+                    onPackDisplay={() => setReady(true)}
                     onClose={close}
                     onExpandedChange={expandedChange}
+                    onOpenProduct={onOpenProduct}
                   />
                 </View>
               ) : null}

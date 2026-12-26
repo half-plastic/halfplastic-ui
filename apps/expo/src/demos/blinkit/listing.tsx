@@ -1,15 +1,16 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ViewInstance } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
-import { ProductArt } from './art';
+import { Packshot } from './art';
 import { Skeleton } from './bits';
 import { brands, productById, productsFor, subcategories, type Product } from './data';
 import { Glass, GlassCircle } from './glass';
-import { ProductTile, type Rect } from './product-tile';
+import { ProductTile, useTiles, type OpenProduct, type Rect } from './product-tile';
 import { bk } from './theme';
 
 export const RAIL_W = 86;
@@ -20,12 +21,11 @@ const LOAD_MS = 650;
 type Props = {
   title: string;
   onBack: () => void;
-  onOpenProduct: (list: Product[], index: number, from: Rect) => void;
-  registerTile: (id: string, view: ViewInstance | null) => void;
+  onOpenProduct: OpenProduct;
 };
 
 /** A category: subcategory rail on the left, two-column product grid on the right. */
-export function Listing({ title, onBack, onOpenProduct, registerTile }: Props) {
+export function Listing({ title, onBack, onOpenProduct }: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [sub, setSub] = useState(subcategories[0].id);
@@ -47,7 +47,8 @@ export function Listing({ title, onBack, onOpenProduct, registerTile }: Props) {
     setSub(id);
   };
 
-  const open = (p: Product, from: Rect) => onOpenProduct(list, list.indexOf(p), from);
+  const { register, measure } = useTiles();
+  const open = (p: Product, from: Rect) => onOpenProduct(list, list.indexOf(p), from, measure);
 
   const rows: Product[][] = [];
   for (let i = 0; i < list.length; i += 2) rows.push(list.slice(i, i + 2));
@@ -64,7 +65,7 @@ export function Listing({ title, onBack, onOpenProduct, registerTile }: Props) {
           return (
             <Pressable key={s.id} onPress={() => pick(s.id)} style={styles.railItem} accessibilityRole="tab" accessibilityState={{ selected: on }}>
               <View style={[styles.railCircle, on && styles.railCircleOn]}>
-                <ProductArt art={productById[s.art].art} size={46} shadow={false} />
+                <Packshot product={productById[s.art]} size={42} />
               </View>
               <Text style={[styles.railLabel, on && styles.railLabelOn]} numberOfLines={2}>
                 {s.name}
@@ -89,7 +90,7 @@ export function Listing({ title, onBack, onOpenProduct, registerTile }: Props) {
               <View key={i}>
                 <View style={styles.row}>
                   {row.map((p) => (
-                    <ProductTile key={p.id} product={p} width={tileW} onOpen={open} register={registerTile} />
+                    <ProductTile key={p.id} product={p} width={tileW} onOpen={open} register={register} />
                   ))}
                 </View>
                 {i === 1 && <ShopByBrands />}
@@ -111,7 +112,7 @@ export function Listing({ title, onBack, onOpenProduct, registerTile }: Props) {
         <GlassCircle onPress={onBack} label="Back" appearDelay={120}>
           <Icon sf="chevron.left" ion="chevron-back" size={19} color={bk.text} weight="medium" />
         </GlassCircle>
-        <Glass style={styles.titlePill} appearDelay={160} label={title}>
+        <Glass style={styles.titlePill} outerStyle={styles.titlePillOuter} appearDelay={160} label={title}>
           <View style={styles.titleInner}>
             <View style={{ flex: 1 }}>
               <Text style={styles.title} numberOfLines={1}>
@@ -162,14 +163,14 @@ function ShopByBrands() {
       <Text style={styles.brandsTitle}>Shop by brands</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.brandsRow}>
         {brands.map((b) => (
-          <View key={b.name} style={styles.brand}>
+          <Pressable key={b.name} style={styles.brand} accessibilityRole="button" accessibilityLabel={b.name}>
             <View style={[styles.brandTile, { backgroundColor: b.color }]}>
               <Text style={[styles.brandMark, { color: b.fg }]} numberOfLines={1} adjustsFontSizeToFit>
                 {b.name}
               </Text>
             </View>
             <Text style={styles.brandName}>{b.name}</Text>
-          </View>
+          </Pressable>
         ))}
       </ScrollView>
     </View>
@@ -236,7 +237,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     gap: 8,
   },
-  titlePill: { flex: 1, height: 44, borderRadius: 22 },
+  titlePillOuter: { flex: 1 },
+  titlePill: { height: 44, borderRadius: 22 },
   titleInner: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 14, gap: 8, alignSelf: 'stretch' },
   title: { color: bk.text, fontSize: 13, fontWeight: '700' },
   subtitle: { color: '#4A4A4A', fontSize: 11.5, marginTop: 1 },

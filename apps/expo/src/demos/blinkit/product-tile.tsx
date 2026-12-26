@@ -1,13 +1,36 @@
 import { memo, useRef } from 'react';
-import { Pressable, StyleSheet, Text, View, type ViewInstance } from 'react-native';
+import { StyleSheet, Text, View, type ViewInstance } from 'react-native';
 
-import { ProductArt } from './art';
+import { Pressable } from '@/components/pressable';
+import { packSize, Packshot, WELL } from './art';
 import { Dots, Eta, offPercent, Price, Stars, VegMark } from './bits';
 import { AddButton } from './cart';
 import type { Product } from './data';
 import { bk } from './theme';
 
 export type Rect = { x: number; y: number; width: number; height: number };
+
+/** Finds where the tile for a product is now, so a card can fly home into it. */
+export type MeasureTile = (id: string) => Promise<Rect | null>;
+
+/** Opens a card on `list[index]`, zooming out of `from`; the other products are a swipe away. */
+export type OpenProduct = (list: Product[], index: number, from: Rect, measureTile: MeasureTile) => void;
+
+/** Keeps hold of a group's tiles, to measure them later. */
+export function useTiles() {
+  const views = useRef(new Map<string, ViewInstance>());
+  const register = (id: string, view: ViewInstance | null) => {
+    if (view) views.current.set(id, view);
+    else views.current.delete(id);
+  };
+  const measure: MeasureTile = (id) =>
+    new Promise((resolve) => {
+      const v = views.current.get(id);
+      if (!v) return resolve(null);
+      v.measureInWindow((x, y, w, h) => resolve(w > 0 ? { x, y, width: w, height: h } : null));
+    });
+  return { register, measure };
+}
 
 type Props = {
   product: Product;
@@ -25,7 +48,7 @@ export const ProductTile = memo(function ProductTile({ product, width, onOpen, r
   const boxRef = useRef<ViewInstance>(null);
   const unit = product.units[product.defaultUnit];
   const off = offPercent(unit.price, unit.mrp);
-  const imageH = Math.round(width * 0.98);
+  const imageH = Math.round(width * WELL);
 
   const open = () => {
     boxRef.current?.measureInWindow((x, y, w, h) => onOpen(product, { x, y, width: w, height: h }));
@@ -40,15 +63,17 @@ export const ProductTile = memo(function ProductTile({ product, width, onOpen, r
         }}
         style={styles.box}>
         <View style={[styles.image, { height: imageH }]}>
-          <ProductArt art={product.art} size={imageH * 0.86} />
+          <Packshot product={product} size={packSize(imageH)} />
           {product.ad && (
             <View style={styles.ad}>
               <Text style={styles.adText}>Ad</Text>
             </View>
           )}
-          <View style={styles.dots}>
-            <Dots count={4} active={0} />
-          </View>
+          {product.slides.length > 1 && (
+            <View style={styles.dots}>
+              <Dots count={product.slides.length} active={0} />
+            </View>
+          )}
           <View style={styles.veg}>
             <VegMark />
           </View>

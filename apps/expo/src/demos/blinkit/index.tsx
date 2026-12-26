@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import { useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -10,12 +10,12 @@ import type { Category, Product } from './data';
 import { Home } from './home';
 import { Listing } from './listing';
 import { ProductPager } from './product-pager';
-import type { Rect } from './product-tile';
+import type { MeasureTile, OpenProduct, Rect } from './product-tile';
 
 const PUSH = { duration: 480, dampingRatio: 1 } as const;
 const EDGE = 24;
 
-type Open = { list: Product[]; index: number; from: Rect; key: number };
+type Open = { list: Product[]; index: number; from: Rect; measureTile: MeasureTile; expanded: boolean; id: number };
 
 /**
  * Blinkit's category browsing: the Categories tab → a category listing
@@ -34,11 +34,11 @@ export function BlinkitScreen() {
 function Blinkit() {
   const { width } = useWindowDimensions();
   const [category, setCategory] = useState<Category | null>(null);
-  const [open, setOpen] = useState<Open | null>(null);
-  const [darkStatus, setDarkStatus] = useState(true);
+  // A product on a card's shelves opens over that card, so these stack up.
+  const [cards, setCards] = useState<Open[]>([]);
+  const darkStatus = cards.at(-1)?.expanded ?? true;
   const push = useSharedValue(0);
   const dragStart = useSharedValue(0);
-  const tiles = useRef(new Map<string, ViewInstance>());
 
   const openCategory = (c: Category) => {
     setCategory(c);
@@ -52,21 +52,14 @@ function Blinkit() {
     );
   };
 
-  const registerTile = (id: string, view: ViewInstance | null) => {
-    if (view) tiles.current.set(id, view);
-    else tiles.current.delete(id);
+  const openProduct: OpenProduct = (list, index, from, measureTile) => {
+    setCards((c) => [...c, { list, index, from, measureTile, expanded: false, id: Date.now() }]);
   };
-  const measureTile = (id: string) =>
-    new Promise<Rect | null>((resolve) => {
-      const v = tiles.current.get(id);
-      if (!v) return resolve(null);
-      v.measureInWindow((x, y, w, h) => resolve(w > 0 ? { x, y, width: w, height: h } : null));
-    });
-
-  const openProduct = (list: Product[], index: number, from: Rect) => {
-    setDarkStatus(false);
-    setOpen({ list, index, from, key: Date.now() });
-  };
+  // These take the card's id so every card gets the same two functions, and
+  // one expanding doesn't redraw the pages of the rest.
+  const setExpanded = (id: number, expanded: boolean) =>
+    setCards((c) => c.map((o) => (o.id === id ? { ...o, expanded } : o)));
+  const removeCard = (id: number) => setCards((c) => c.filter((o) => o.id !== id));
 
   // Swipe from the left edge to go back, like a native stack.
   const edge = usePanGesture({
@@ -118,7 +111,6 @@ function Blinkit() {
             title={category.name}
             onBack={back}
             onOpenProduct={openProduct}
-            registerTile={registerTile}
           />
           <GestureDetector gesture={edge}>
             <View style={styles.edge} />
@@ -126,20 +118,19 @@ function Blinkit() {
         </Animated.View>
       )}
 
-      {open && (
+      {cards.map((o) => (
         <ProductPager
-          key={open.key}
-          list={open.list}
-          index={open.index}
-          from={open.from}
-          measureTile={measureTile}
-          onExpandedChange={(e) => setDarkStatus(e)}
-          onClosed={() => {
-            setOpen(null);
-            setDarkStatus(true);
-          }}
+          key={o.id}
+          id={o.id}
+          list={o.list}
+          index={o.index}
+          from={o.from}
+          measureTile={o.measureTile}
+          onExpandedChange={setExpanded}
+          onOpenProduct={openProduct}
+          onClosed={removeCard}
         />
-      )}
+      ))}
     </View>
   );
 }

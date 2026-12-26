@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { Pressable, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedScrollHandler,
@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
 import { TileArt } from './art';
 import { sections, type Category } from './data';
@@ -104,7 +105,7 @@ export function Home({ onOpenCategory }: Props) {
                   {({ pressed }) => (
                     <>
                       <View style={[styles.tile, { width: tile, height: tile }, pressed && styles.pressed]}>
-                        <TileArt emoji={c.emoji} size={tile * 0.84} />
+                        <TileArt category={c} size={tile * 0.84} />
                       </View>
                       <Text style={styles.tileLabel} numberOfLines={2}>
                         {c.name}
@@ -134,15 +135,17 @@ export function Home({ onOpenCategory }: Props) {
       <GlassPane height={pinTop + SEARCH_H + 12} />
 
       {/* The header sits over the scroll view: it scrolls away with the page,
-          but never follows a pull past the top, so the page slides under it. */}
-      <Animated.View pointerEvents="none" style={[styles.header, headerStyle]}>
+          but never follows a pull past the top, so the page slides under it.
+          Only its buttons take touches; a drag anywhere else scrolls the page. */}
+      <Animated.View pointerEvents="box-none" style={[styles.header, headerStyle]}>
           {/* sampled down the reference: yellow into cream, cut off on a hard edge */}
           <LinearGradient
+            pointerEvents="box-none"
             colors={['#F7C440', '#F9CE5F', '#FAE3A9', '#FEF3DA', '#FBF5E5']}
             locations={[0, (insets.top - 7) / introH, (insets.top + 73) / introH, (insets.top + 103) / introH, 1]}
             style={[styles.intro, { paddingTop: insets.top + 1, height: introH }]}>
-            <Animated.View style={[styles.introRow, introFade]}>
-              <View style={{ flex: 1 }}>
+            <Animated.View pointerEvents="box-none" style={[styles.introRow, introFade]}>
+              <View pointerEvents="box-none" style={{ flex: 1 }}>
                 <Text style={styles.kicker}>Blinkit in</Text>
                 <View style={styles.etaRow}>
                   <Text style={styles.eta}>8 minutes</Text>
@@ -151,12 +154,12 @@ export function Home({ onOpenCategory }: Props) {
                     <Text style={styles.allDayText}>24/7</Text>
                   </View>
                 </View>
-                <View style={styles.addressRow}>
+                <Pressable style={styles.addressRow} hitSlop={{ bottom: 8 }} accessibilityRole="button" accessibilityLabel="Change address">
                   <Text style={styles.address} numberOfLines={1}>
                     <Text style={styles.addressStrong}>HOME</Text> - Floor 1st, 6315, Pocket C3
                   </Text>
                   <Icon sf="arrowtriangle.down.fill" ion="caret-down" size={7} color={bk.text} />
-                </View>
+                </Pressable>
               </View>
               <View>
                 <GlassCircle size={38} label="Wallet" appearDelay={60}>
@@ -168,16 +171,16 @@ export function Home({ onOpenCategory }: Props) {
                 <Icon sf="person.fill" ion="person" size={17} color={bk.text} />
               </GlassCircle>
             </Animated.View>
-            <Animated.View style={[StyleSheet.absoluteFill, styles.veil, veil]} />
+            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.veil, veil]} />
           </LinearGradient>
-          <Animated.View style={[styles.introShadow, { top: introH }, shadowFade]}>
+          <Animated.View pointerEvents="none" style={[styles.introShadow, { top: introH }, shadowFade]}>
             <LinearGradient colors={SHADOW} style={StyleSheet.absoluteFill} />
           </Animated.View>
       </Animated.View>
 
       {/* pinned search */}
       <Animated.View style={[styles.searchRow, searchStyle]}>
-        <Glass style={styles.search} label="Search" appearDelay={100}>
+        <Glass style={styles.search} outerStyle={styles.searchOuter} label="Search" appearDelay={100}>
           <View style={styles.searchInner}>
             <Icon sf="magnifyingglass" ion="search" size={19} color="#000000" weight="semibold" />
             <Text style={styles.searchText} numberOfLines={1}>
@@ -213,10 +216,15 @@ function TabBar({ bottom }: { bottom: number }) {
           {TABS.map((t) => {
             const on = t.label === 'Categories';
             return (
-              <View key={t.label} style={[styles.tab, on && styles.tabOn]}>
+              <Pressable
+                key={t.label}
+                style={[styles.tab, on && styles.tabOn]}
+                accessibilityRole="button"
+                accessibilityLabel={t.label}
+                accessibilityState={{ selected: on }}>
                 <Icon sf={t.sf} ion={t.ion} size={19} color={bk.text} />
                 <Text style={[styles.tabLabel, on && styles.tabLabelOn]}>{t.label}</Text>
-              </View>
+              </Pressable>
             );
           })}
         </View>
@@ -276,7 +284,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  search: { flex: 1, height: SEARCH_H, borderRadius: SEARCH_H / 2 },
+  searchOuter: { flex: 1 },
+  search: { height: SEARCH_H, borderRadius: SEARCH_H / 2 },
   searchInner: { flex: 1, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 },
   searchText: { color: '#141414', fontSize: 15.5, fontWeight: '500', flex: 1 },
   tabBar: { position: 'absolute', left: 20, right: 20, flexDirection: 'row', alignItems: 'center', gap: 8 },

@@ -1,7 +1,8 @@
-import * as Haptics from 'expo-haptics';
 import { createContext, use, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/pressable';
+import * as Haptics from '@/utils/haptics';
 import { bk } from './theme';
 
 type Cart = {

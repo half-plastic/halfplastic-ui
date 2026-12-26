@@ -47,19 +47,18 @@ export function offPercent(price: number, mrp: number) {
   return Math.floor(((mrp - price) / mrp) * 100);
 }
 
-/** Carousel page dots: the current one is a filled dark dot. */
-export function Dots({ count, active, light = false }: { count: number; active: number; light?: boolean }) {
+/** Carousel page dots: the current one is filled. `hero` is the bigger, outlined set, for a light or dark picture. */
+export function Dots({ count, active, hero }: { count: number; active: number; hero?: 'onLight' | 'onDark' }) {
+  const [base, on] =
+    hero === 'onDark'
+      ? [styles.dotOnDark, styles.dotOnDarkOn]
+      : hero === 'onLight'
+        ? [styles.dotOnLight, styles.dotOnLightOn]
+        : [null, styles.dotOn];
   return (
     <View style={styles.row}>
       {Array.from({ length: count }, (_, i) => (
-        <View
-          key={i}
-          style={[
-            styles.dot,
-            light ? styles.dotLight : null,
-            i === active && (light ? styles.dotLightOn : styles.dotOn),
-          ]}
-        />
+        <View key={i} style={[styles.dot, base, i === active && on]} />
       ))}
     </View>
   );
@@ -83,6 +82,8 @@ const styles = StyleSheet.create({
   mrp: { color: bk.textMuted, textDecorationLine: 'line-through', marginLeft: 4 },
   dot: { width: 4.5, height: 4.5, borderRadius: 3, backgroundColor: '#C9CBD3', marginRight: 2.5 },
   dotOn: { backgroundColor: '#5C5F6B' },
-  dotLight: { width: 6, height: 6, backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', marginRight: 3.5 },
-  dotLightOn: { backgroundColor: '#FFFFFF' },
+  dotOnDark: { width: 6, height: 6, backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', marginRight: 3.5 },
+  dotOnDarkOn: { backgroundColor: '#FFFFFF' },
+  dotOnLight: { width: 6, height: 6, backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(40,40,48,0.6)', marginRight: 3.5 },
+  dotOnLightOn: { backgroundColor: 'rgba(40,40,48,0.75)' },
 });
