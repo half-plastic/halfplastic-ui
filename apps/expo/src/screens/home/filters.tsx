@@ -5,8 +5,9 @@ import Animated, { FadeIn, FadeOut, ReduceMotion, useReducedMotion } from 'react
 import { AppIcon } from '@/components/app-icon';
 import { Pressable } from '@/components/pressable';
 import { demos } from '@/data/demos';
-import { demosIn, filterKinds, type FilterGroup } from '@/data/filters';
+import { demosIn, filterKinds, type FilterGroup, type FilterKind } from '@/data/filters';
 import { colors, fonts, spacing } from '@/theme';
+import { count as countUse } from '@/utils/usage';
 import { CHIPS_HEIGHT, KINDS_HEIGHT, MAX_FONT_SCALE, SIDE } from './layout';
 
 const CHIP_GAP = 8;
@@ -52,16 +53,16 @@ export function Filters({ selected, onSelect }: FiltersProps) {
       </View>
       <View style={styles.rows}>
         {/* A row of its own for each kind, so it starts at its beginning. */}
-        <Chips key={kind.id} groups={kind.groups} selected={selected} onSelect={onSelect} />
+        <Chips key={kind.id} kind={kind.id} groups={kind.groups} selected={selected} onSelect={onSelect} />
       </View>
     </>
   );
 }
 
-type ChipsProps = FiltersProps & { groups: readonly FilterGroup[] };
+type ChipsProps = FiltersProps & { kind: FilterKind; groups: readonly FilterGroup[] };
 
 /** One row, edge to edge. Tapping the chosen one goes back to all of them. */
-function Chips({ groups, selected, onSelect }: ChipsProps) {
+function Chips({ kind, groups, selected, onSelect }: ChipsProps) {
   const { width } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const row = useRef<ScrollViewInstance>(null);
@@ -71,6 +72,8 @@ function Chips({ groups, selected, onSelect }: ChipsProps) {
     const next = id === selected ? null : id;
     if (next === selected) return;
     onSelect(next);
+    const group = groups.find((g) => g.id === next);
+    if (group) countUse('filter used', { kind, filter: group.label });
     // In the middle, so that the ones on either side show there is more.
     const place = places.current.get(next);
     if (place) {

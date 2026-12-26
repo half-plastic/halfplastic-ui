@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Keyboard, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { HintsHere, HintsOn } from '@/components/hint';
@@ -11,12 +11,14 @@ import { demos } from '@/data/demos';
 import { demoScreens } from '@/demos/registry';
 import { colors, fonts } from '@/theme';
 import { hintsOff, homeMet, useFlag } from '@/utils/flags';
+import { count } from '@/utils/usage';
 
 export default function DemoRoute() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const Screen = slug ? demoScreens[slug] : undefined;
   const { height } = useWindowDimensions();
-  const startAt = demos.find((d) => d.slug === slug)?.homeAt ?? HOME_START;
+  const demo = demos.find((d) => d.slug === slug);
+  const startAt = demo?.homeAt ?? HOME_START;
   const hints = !useFlag(hintsOff);
   const met = useFlag(homeMet);
   const meet = () => homeMet.set(true);
@@ -25,6 +27,10 @@ export default function DemoRoute() {
   const found = useCallback(() => setHinted(true), []);
   const [run, setRun] = useState(0);
   const restart = () => setRun((n) => n + 1);
+
+  useEffect(() => {
+    if (demo) count('animation opened', { animation: demo.slug, app: demo.app });
+  }, [demo]);
 
   // The demo starts over behind the introduction, so nothing of its opening is missed.
   const leave = () => {

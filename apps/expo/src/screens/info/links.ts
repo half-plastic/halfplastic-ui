@@ -3,6 +3,7 @@ import { Linking } from 'react-native';
 
 import type { CreditLinkKind } from '@/data/credits';
 import { colors } from '@/theme';
+import { count } from '@/utils/usage';
 
 /** What each kind of link is called. */
 export const linkNames: Record<CreditLinkKind, string> = {
@@ -13,8 +14,7 @@ export const linkNames: Record<CreditLinkKind, string> = {
   post: 'Original post',
 };
 
-/** A web page, over the app. */
-export async function openPage(url: string) {
+async function browse(url: string) {
   try {
     await WebBrowser.openBrowserAsync(url, { controlsColor: colors.accent, toolbarColor: colors.background });
   } catch {
@@ -22,11 +22,18 @@ export async function openPage(url: string) {
   }
 }
 
+/** A web page, over the app. */
+export function openPage(url: string) {
+  count('link opened', { link: url });
+  return browse(url);
+}
+
 /** In the app it belongs to (the store, X, GitHub) if that is on the phone, otherwise in the browser. */
 export async function openApp(url: string) {
+  count('link opened', { link: url });
   try {
     await Linking.openURL(url);
   } catch {
-    await openPage(url);
+    await browse(url);
   }
 }
