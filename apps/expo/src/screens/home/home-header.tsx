@@ -46,7 +46,7 @@ export function HomeHeader({ layout, scrollY }: HomeHeaderProps) {
             accessibilityRole="link"
             accessibilityLabel="The code on GitHub"
             style={({ pressed }) => [styles.github, pressed && styles.pressed]}>
-            <GitHubMark size={19} />
+            <GitHubMark size={19} color={colors.textSecondary} />
             <Icon sf="arrow.up.right" ion="open-outline" size={11} color={colors.textSecondary} weight="bold" />
           </Pressable>
         ) : null}
