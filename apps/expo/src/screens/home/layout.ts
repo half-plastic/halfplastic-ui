@@ -15,6 +15,9 @@ const FILTERS_HEIGHT = KINDS_HEIGHT + CHIPS_HEIGHT;
 const FIRST_ROW_GAP = 8;
 const FIRST_CARD_GAP = 14;
 
+/** The line that closes the list. */
+export const END_MARK_HEIGHT = 52;
+
 export const BAR_HEIGHT = 52;
 const BAR_GAP = 12;
 

@@ -82,7 +82,7 @@ const synonyms: Synonym[] = [
   { words: ['welcome', 'sign up', 'sign in', 'login', 'register', 'auth'], groups: ['onboarding'] },
   { words: ['password', 'passcode', 'pin code', 'otp', 'verification', 'security'], tags: ['otp', 'form'] },
   { words: ['profile', 'avatar', 'account'], tags: ['profile'], slugs: ['tenten', 'x-drawer'] },
-  { words: ['social', 'community', 'friends'], slugs: ['mrmr', 'corner-profile', 'x-drawer', 'pinterest', 'tenten', 'treeo'] },
+  { words: ['social media', 'social network', 'community', 'friends'], groups: ['social'] },
   { words: ['education', 'learning', 'flashcards', 'study'], slugs: ['eimi', 'psst'] },
   { words: ['trading cards', 'collectibles', 'pokemon', 'tcg'], slugs: ['yapa', 'binders-decks', 'binders-decks-gallery'] },
   { words: ['terminal', 'developer', 'code', 'ssh'], slugs: ['rex'] },

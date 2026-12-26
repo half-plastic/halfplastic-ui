@@ -20,6 +20,7 @@ import { colors } from '@/theme';
 import { largeCards, useFlag } from '@/utils/flags';
 import { BottomBar } from './bottom-bar';
 import { DemoRow } from './demo-row';
+import { EndMark } from './end-mark';
 import { Filters } from './filters';
 import { HomeHeader } from './home-header';
 import { Skeleton } from './skeleton';
@@ -120,6 +121,9 @@ export function Home() {
             );
           }}
           extraData={live}
+          ListFooterComponent={
+            <EndMark shown={shown.to === rows.length ? (reveal.rows[shown.to - shown.from - 1] ?? null) : null} />
+          }
           getItemLayout={(_, index) => ({
             index,
             length: row.height,

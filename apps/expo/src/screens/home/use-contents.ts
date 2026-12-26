@@ -12,7 +12,7 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import type { Demo } from '@/data/demos';
 import { demosIn } from '@/data/filters';
-import { useHomeLayout, type HomeLayout } from './layout';
+import { END_MARK_HEIGHT, useHomeLayout, type HomeLayout } from './layout';
 
 /** Old cards go, over the skeleton of the new ones. */
 const OUT = { duration: 150, easing: Easing.inOut(Easing.quad) };
@@ -128,7 +128,7 @@ export function useContents({ filter, large, scrollY, list }: Props) {
 
       const { row, start, end, screen, stick } = layout;
       const place = rows.findIndex((r) => r.some((d) => d.slug === slug));
-      const furthest = Math.max(stick, start + rows.length * row.height + end - screen);
+      const furthest = Math.max(stick, start + rows.length * row.height + END_MARK_HEIGHT + end - screen);
       const centred = start + (place + 0.5) * row.height - middleOf(layout, stick);
       at = Math.round(Math.min(furthest, Math.max(Math.min(y, stick), centred)));
       held.current = { slug, at };

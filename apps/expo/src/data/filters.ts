@@ -39,6 +39,13 @@ export const filters = [
     slugs: ['treeo', 'kissaten', 'amie', 'alyx-onboarding', 'everyplace', 'eimi', 'psst', 'pass', 'tenten'],
   },
   {
+    id: 'social',
+    label: 'Social',
+    slugs: [
+      'corner-profile', 'corner-search', 'treeo', 'polymarket', 'pinterest', 'luma', 'tenten', 'mrmr', 'x-drawer',
+    ],
+  },
+  {
     id: 'shopping',
     label: 'Shopping',
     slugs: ['shop', 'shop-surprise', 'goat', 'cosmos', 'ssense', 'archiv', 'blinkit', 'yapa', 'district', 'airbnb'],
