@@ -17,6 +17,7 @@ export const project = {
   name: 'halfplastic ui',
   repo: 'https://github.com/half-plastic/halfplastic-ui' as string | null,
   site: 'https://halfplastic.vercel.app',
+  email: 'avichandra2k1@outlook.com',
   /** Folder of a demo's code inside the repo. */
   folder: (slug: string) => `apps/expo/src/demos/${folders[slug] ?? slug}`,
 };

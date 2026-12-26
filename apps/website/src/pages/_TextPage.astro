@@ -1,0 +1,140 @@
+---
+import Base from '../layouts/Base.astro';
+import { project } from '../lib/data';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The day the text last changed. */
+  date?: string;
+}
+
+const { title, description, date } = Astro.props;
+---
+
+<Base title={`${title}: ${project.name}`} description={description}>
+  <article class="text">
+    <header>
+      <h1>{title}</h1>
+      <div class="lead"><slot name="lead" /></div>
+      {date && <p class="quiet date">Last changed {date}</p>}
+    </header>
+    <slot />
+  </article>
+</Base>
+
+<style is:global>
+  .text h1 {
+    margin-block: clamp(16px, 3vw, 40px) 20px;
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .text .lead {
+    max-width: 34em;
+    font-size: clamp(18px, 1.5vw, 21px);
+    line-height: 1.4;
+  }
+  .text .date {
+    margin-top: 14px;
+    font-size: 15px;
+  }
+  .text section {
+    display: grid;
+    gap: 12px clamp(32px, 5vw, 88px);
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 12px;
+  }
+  .text section:first-of-type {
+    margin-top: clamp(36px, 4vw, 56px);
+  }
+  .text h2 {
+    font-size: 21px;
+    line-height: 1.3;
+  }
+  .text .body {
+    min-width: 0;
+    max-width: 40em;
+    overflow-wrap: break-word;
+  }
+  .text .body > * + * {
+    margin-top: 0.8em;
+  }
+  .text h3 {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .text .body > h3 + * {
+    margin-top: 0.1em;
+  }
+  .text .body > * + h3 {
+    margin-top: 1.4em;
+  }
+  .text .body > p,
+  .text dd,
+  .text .list {
+    color: #d6d6d1;
+  }
+  .text .body a {
+    color: var(--text);
+  }
+  .text .body a.button {
+    color: var(--on-accent);
+  }
+  .text .body a.button.plain {
+    color: var(--text);
+  }
+  .text .list li {
+    position: relative;
+    padding-left: 20px;
+  }
+  .text .list li + li {
+    margin-top: 0.5em;
+  }
+  .text .list li::before {
+    content: '';
+    position: absolute;
+    top: 0.66em;
+    left: 2px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--quiet);
+  }
+  .text dl {
+    border-top: 1px solid var(--line);
+  }
+  .text dl > div {
+    padding-block: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .text .body > dl:first-child {
+    border-top: 0;
+  }
+  .text .body > dl:first-child > div:first-child {
+    padding-top: 0;
+  }
+  .text dt {
+    font-weight: 500;
+  }
+  .text .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .text dl > div {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+  @media (min-width: 900px) {
+    .text section {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+      margin-top: 48px;
+    }
+  }
+</style>

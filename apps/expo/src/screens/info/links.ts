@@ -2,6 +2,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Linking } from 'react-native';
 
 import type { CreditLinkKind } from '@/data/credits';
+import { project } from '@/data/project';
 import { colors } from '@/theme';
 import { count } from '@/utils/usage';
 
@@ -35,5 +36,14 @@ export async function openApp(url: string) {
     await Linking.openURL(url);
   } catch {
     await browse(url);
+  }
+}
+
+/** A new email. Without a mail app, the support page, which has the address too. */
+export async function openMail(address: string) {
+  try {
+    await Linking.openURL(`mailto:${address}?subject=${encodeURIComponent(project.name)}`);
+  } catch {
+    await openPage(`${project.site}/support/`);
   }
 }

@@ -1,0 +1,246 @@
+---
+import { href, onGitHub, project } from '../lib/data';
+import { changed, email, mail } from './_contact';
+import TextPage from './_TextPage.astro';
+
+const history = onGitHub('apps/website/src/pages/privacy.astro', 'blob')?.replace('/blob/', '/commits/');
+---
+
+<TextPage
+  title="Privacy"
+  description={`What the ${project.name} app and website do with data: what stays on the phone, what is sent, to whom and why.`}
+  date={changed}
+>
+  <Fragment slot="lead">
+    This covers the {project.name} app for iPhone and this website. Neither has accounts, ads, purchases or tracking. What you
+    type in the animations stays on your phone. The app checks for updates when it starts, and it counts which animations
+    get opened. What each of those sends is listed below.
+  </Fragment>
+
+  <section>
+    <h2>Who runs it</h2>
+    <div class="body">
+      <p>
+        One person in India, whose full name is on the app’s App Store page as the seller. They decide what is done with the
+        data described here, which makes them the controller under the GDPR and the data fiduciary under India’s DPDP Act.
+      </p>
+      <p>Questions and requests about privacy: <a class="link" href={mail}>{email}</a>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What stays on your phone</h2>
+    <div class="body">
+      <ul class="list">
+        <li>
+          <strong>What you type.</strong> The searches, messages and forms in the animations are props, even the one that asks
+          for a name and an email address. The app doesn’t save or send what is typed.
+        </li>
+        <li>
+          <strong>Your settings.</strong> Whether hints show, how large the cards are, and whether the home button has been
+          introduced.
+        </li>
+        <li>
+          <strong>Movement.</strong> Two animations react when the phone is tilted. The movement is used at that moment and not
+          recorded.
+        </li>
+        <li>
+          <strong>Pictures of the app itself.</strong> One animation makes a picture of its own page when you tap Share, and
+          it goes only where you send it. Another uses one to fade between light and dark.
+        </li>
+        <li><strong>The clipboard.</strong> Copy buttons put text on it. The app never reads it by itself.</li>
+      </ul>
+      <p>The app doesn’t ask for your location, camera, microphone, photos, contacts or notifications.</p>
+    </div>
+  </section>
+
+  <section id="updates">
+    <h2>What the app sends</h2>
+    <div class="body">
+      <p>
+        Each time it starts, the app asks <a class="link" href="https://docs.expo.dev/eas-update/introduction/">Expo’s update service</a>{' '}
+        whether there is a newer version of its code, and downloads it if there is. Expo receives:
+      </p>
+      <dl>
+        <div>
+          <dt>A random number</dt>
+          <dd>Made up on your phone the first time the app runs. It is not the phone’s own identifier and is not linked to a name or an account.</dd>
+        </div>
+        <div>
+          <dt>Versions</dt>
+          <dd>That it is the iOS app, which version, and which update it has.</dd>
+        </div>
+        <div>
+          <dt>Errors</dt>
+          <dd>If the app failed when it was last opened, the error message and the updates that failed to start.</dd>
+        </div>
+        <div>
+          <dt>IP address</dt>
+          <dd>And the time, as with every request on the internet.</dd>
+        </div>
+      </dl>
+      <p>
+        It is used to send the right update, to notice when an update breaks the app, and to count how many phones run each
+        version. Expo shows those as totals: users, launches and crashes.
+      </p>
+      <h3 id="usage">Usage data</h3>
+      <p>
+        To see which animations are worth more work, the app counts what is used, with{' '}
+        <a class="link" href="https://posthog.com/">PostHog</a>. PostHog receives:
+      </p>
+      <dl>
+        <div>
+          <dt>What was used</dt>
+          <dd>That the app was installed, updated, opened or left, which animation was opened, which filter was chosen and which link was tapped.</dd>
+        </div>
+        <div>
+          <dt>A random number</dt>
+          <dd>Made up by the app for this alone, and one for each visit. They show that two counts came from the same phone, not whose it is.</dd>
+        </div>
+        <div>
+          <dt>The phone and the app</dt>
+          <dd>The model, the version of iOS and the version of the app.</dd>
+        </div>
+        <div>
+          <dt>IP address</dt>
+          <dd>And the time, as with every request on the internet. The app asks PostHog not to work out a place from it.</dd>
+        </div>
+      </dl>
+      <p>What you search for or type is not sent, and the screen is not recorded.</p>
+      <h3>Maps</h3>
+      <p>
+        Two animations, from Corner and Luma, show a map from Apple. Your phone then asks Apple for the area on the screen, which
+        is a place in the animation and not where you are.
+        See <a class="link" href="https://www.apple.com/legal/privacy/data/en/apple-maps/">Apple Maps and privacy</a>.
+      </p>
+      <h3>Links</h3>
+      <p>
+        Links to websites, GitHub, X, YouTube, eBay and the App Store open only when you tap them. What happens there is up to
+        those sites and their own policies.
+      </p>
+      <h3>Apple</h3>
+      <p>
+        If your iPhone is set to share analytics with app developers, Apple passes on crash reports and usage figures that don’t
+        identify you. Feedback sent through TestFlight arrives with what you put in it and details of your device.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What this website does</h2>
+    <div class="body">
+      <p>
+        It sets no cookies and has no analytics. Fonts, videos and scripts all come from the site itself. If you pause or play
+        the previews with the button for all of them, your browser remembers that choice; it isn’t sent anywhere, and clearing the
+        site’s data removes it.
+      </p>
+      <p>
+        The site is hosted by Vercel, which handles your IP address, the page asked for, the time and the type of browser to
+        deliver the pages and protect them from abuse.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>If you write</h2>
+    <div class="body">
+      <p>
+        An email is used to answer you and deal with what you ask, and for nothing else. Issues on GitHub are public, and GitHub
+        keeps them under its own policy. Please leave private details out of them.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Who else handles data</h2>
+    <div class="body">
+      <dl>
+        <div>
+          <dt>Expo</dt>
+          <dd>Updates for the app. <a class="link" href="https://expo.dev/privacy">Expo’s policy</a></dd>
+        </div>
+        <div>
+          <dt>PostHog</dt>
+          <dd>Usage data from the app, kept in the United States. <a class="link" href="https://posthog.com/privacy">PostHog’s policy</a></dd>
+        </div>
+        <div>
+          <dt>Vercel</dt>
+          <dd>Hosting for this website. <a class="link" href="https://vercel.com/legal/privacy-notice">Vercel’s policy</a></dd>
+        </div>
+        <div>
+          <dt>Apple</dt>
+          <dd>The App Store, TestFlight and maps. <a class="link" href="https://www.apple.com/legal/privacy/">Apple’s policy</a></dd>
+        </div>
+        <div>
+          <dt>GitHub</dt>
+          <dd>
+            The code and issues.{' '}
+            <a class="link" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s policy</a>
+          </dd>
+        </div>
+      </dl>
+      <p>
+        Nothing is sold, used for advertising or given to anyone else, unless the law demands it. Services that handle data for
+        the app or this site have to protect it at least as well as this page promises.
+      </p>
+      <p>
+        These companies work in the United States and other countries. Expo and Vercel are both certified under the EU-U.S. Data
+        Privacy Framework, with its UK and Swiss counterparts.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>How long it is kept</h2>
+    <div class="body">
+      <p>
+        Settings and the random numbers stay on your phone until you delete the app. Expo, PostHog and Vercel keep what they receive for as
+        long as they need it for the purposes above, as their policies describe; ask if you want to know more. Emails are
+        deleted once they are no longer needed to deal with what you asked.
+      </p>
+    </div>
+  </section>
+
+  <section id="choices">
+    <h2>Your choices and rights</h2>
+    <div class="body">
+      <p>
+        Deleting the app stops the update check and the counting, and removes the random numbers from your phone. It works offline too, apart from maps and links.
+      </p>
+      <p>
+        You can ask what is held about you, have it corrected or deleted, object to how it is used, or take back a consent you
+        gave. Write to <a class="link" href={mail}>{email}</a> and you will have an answer within a month. A request about data at
+        Expo, PostHog or Vercel is passed on to them. The random numbers aren’t tied to a name, so it may not be possible to tell which
+        records are yours.
+      </p>
+      <p>
+        Where the GDPR applies, the legal ground is a legitimate interest: keeping the app and the site working and secure, and
+        answering people who write. You can complain to the data protection authority where you live, or in India to the Data
+        Protection Board.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Children</h2>
+    <div class="body">
+      <p>
+        The app and the site are not made for children, and neither collects anyone’s name or age. The update check and the usage
+        counts are the same for everybody. If a child has sent personal details, a parent or guardian can write and have them deleted.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Changes</h2>
+    <div class="body">
+      <p>
+        If the app or the site starts to do something else with data, this page changes first, with a new date at the top.
+        {history && <>{' '}Earlier versions are <a class="link" href={history}>on GitHub</a>.</>}
+      </p>
+      <p>
+        See also the <a class="link" href={href('terms/')}>terms</a> and <a class="link" href={href('support/')}>support</a>.
+      </p>
+    </div>
+  </section>
+</TextPage>

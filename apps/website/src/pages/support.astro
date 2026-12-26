@@ -1,0 +1,25 @@
+---
+import { project } from '../lib/data';
+import { email, mail } from './_contact';
+import TextPage from './_TextPage.astro';
+---
+
+<TextPage title="Support" description={`How to get help with the ${project.name} app: write to ${email}.`}>
+  <Fragment slot="lead">For help with the {project.name} app, or anything else about it, send an email.</Fragment>
+
+  <p class="address"><a class="link" href={mail}>{email}</a></p>
+</TextPage>
+
+<style>
+  .address {
+    margin-top: clamp(20px, 2.4vw, 32px);
+    font-size: clamp(20px, 2.6vw, 36px);
+    font-weight: 500;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .address a {
+    display: inline-block;
+    padding-block: 10px;
+  }
+</style>

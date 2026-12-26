@@ -4,7 +4,12 @@ import PostHog from 'posthog-react-native';
 const KEY = process.env.EXPO_PUBLIC_POSTHOG_KEY;
 
 const posthog = KEY
-  ? new PostHog(KEY, { host: process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com', disableGeoip: true })
+  ? new PostHog(KEY, {
+      host: 'https://us.i.posthog.com',
+      disableGeoip: true,
+      // The PostHog project is shared with other apps.
+      before_send: (event) => event && { ...event, properties: { ...event.properties, project: 'halfplastic-ui' } },
+    })
   : null;
 
 type Events = {

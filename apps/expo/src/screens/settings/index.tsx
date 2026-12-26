@@ -13,10 +13,10 @@ import { Wordmark } from '@/components/wordmark';
 import { creditFor } from '@/data/credits';
 import { demos, type Demo } from '@/data/demos';
 import { project } from '@/data/project';
-import { openApp, openPage } from '@/screens/info/links';
+import { openApp, openMail, openPage } from '@/screens/info/links';
 import { Group, Row } from '@/screens/info/rows';
 import { colors, fonts, spacing } from '@/theme';
-import { hintsOff, homeMet, largeCards, useFlag } from '@/utils/flags';
+import { hintsOff, homeMet, useFlag } from '@/utils/flags';
 import { Toggle } from './toggle';
 
 /** The first animation of every app, by the app's name. */
@@ -32,10 +32,9 @@ function goBack() {
 export function Settings() {
   const insets = useSafeAreaInsets();
   const hints = !useFlag(hintsOff);
-  const large = useFlag(largeCards);
   const met = useFlag(homeMet);
   const version = Constants.expoConfig?.version;
-  const { repo, site } = project;
+  const { repo, site, email } = project;
 
   return (
     <View style={styles.root}>
@@ -82,11 +81,6 @@ export function Settings() {
             detail="Short notes on what to try"
             trailing={<Toggle label="Show hints" value={hints} onChange={(on) => hintsOff.set(!on)} />}
           />
-          <Row
-            title="Large cards"
-            detail="One to a row instead of two"
-            trailing={<Toggle label="Large cards" value={large} onChange={(on) => largeCards.set(on)} />}
-          />
           {met ? (
             <Row
               title="Show the home button introduction again"
@@ -110,6 +104,12 @@ export function Settings() {
             end="out"
             onPress={() => openPage(site)}
           />
+          <Row
+            leading={<Icon sf="questionmark.circle" ion="help-circle-outline" size={20} color={colors.text} />}
+            title="Support"
+            end="out"
+            onPress={() => openMail(email)}
+          />
           {repo ? (
             <Row
               leading={<Icon sf="ladybug" ion="bug-outline" size={20} color={colors.text} />}
@@ -117,6 +117,14 @@ export function Settings() {
               end="out"
               onPress={() => openApp(`${repo}/issues`)}
             />
+          ) : null}
+        </Group>
+
+        <Group title="Legal">
+          <Row title="Privacy policy" end="out" onPress={() => openPage(`${site}/privacy/`)} />
+          <Row title="Terms" end="out" onPress={() => openPage(`${site}/terms/`)} />
+          {repo ? (
+            <Row title="Picture credits" end="out" onPress={() => openApp(`${repo}/blob/main/docs/credits.md`)} />
           ) : null}
         </Group>
 

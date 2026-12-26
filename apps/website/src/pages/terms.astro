@@ -1,0 +1,104 @@
+---
+import { href, onGitHub, project } from '../lib/data';
+import { changed, law } from './_contact';
+import TextPage from './_TextPage.astro';
+
+const licence = onGitHub('LICENSE', 'blob');
+---
+
+<TextPage
+  title="Terms"
+  description={`The terms for the ${project.name} app and website: free, as is, with MIT licensed code.`}
+  date={changed}
+>
+  <Fragment slot="lead">
+    These are the terms for this website and the {project.name} app. Both are free, and you can use them for anything the law
+    allows.
+  </Fragment>
+
+  <section>
+    <h2>The code</h2>
+    <div class="body">
+      <p>
+        The code is under the {licence ? <a class="link" href={licence}>MIT licence</a> : 'MIT licence'}. You can use it, change it
+        and ship it, in paid work too, as long as the licence text stays with it. Nothing on this page takes away from that.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What belongs to others</h2>
+    <div class="body">
+      <p>
+        App names, logos, icons and some of the pictures belong to their owners. They are here to show which app an animation was
+        studied from. The MIT licence doesn’t cover them, so replace them before you publish something of your own.
+      </p>
+      <p>
+        {project.name} is not affiliated with, or endorsed by, any of those apps or their makers.
+        The <a class="link" href={href('about/')}>credits</a> say who made the originals.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Only a demonstration</h2>
+    <div class="body">
+      <p>
+        The animations are studies of how apps move. Their messages, bookings, prices and health figures are examples: nothing in
+        them can be bought, booked or sent, and none of it is advice.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>As is</h2>
+    <div class="body">
+      <p>
+        The app and the site come as they are, without a warranty of any kind. They can have mistakes, change or go away. As far
+        as the law allows, the people who made them are not liable for damage that comes from using them. Rights the law gives you
+        as a consumer stay as they are.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>The app from the App Store</h2>
+    <div class="body">
+      <p>
+        A copy from the App Store also comes with
+        {' '}<a class="link" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple’s standard licence agreement</a>.
+        If it and this page disagree about that copy, Apple’s agreement goes first.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>If something here is yours</h2>
+    <div class="body">
+      <p>
+        If you own a name, picture or design shown here and want it changed or taken down, <a class="link" href={href('support/')}>ask for it</a>.
+        No lawyer is needed.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Links</h2>
+    <div class="body">
+      <p>Other websites and apps linked from here have their own terms, and are not run by {project.name}.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Law and changes</h2>
+    <div class="body">
+      <p>
+        These terms are under the law of {law}. If you are a consumer, you also keep the protection of the law where you live.
+      </p>
+      <p>
+        If the terms change, the new ones are on this page with a new date. What happens with data is
+        under <a class="link" href={href('privacy/')}>privacy</a>.
+      </p>
+    </div>
+  </section>
+</TextPage>
