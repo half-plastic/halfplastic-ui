@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIcon } from '@/components/app-icon';
+import { GitHubMark } from '@/components/github-mark';
 import { GlassSurface } from '@/components/glass-surface';
 import { Icon } from '@/components/icon';
 import { PressableScale } from '@/components/pressable-scale';
@@ -34,7 +35,7 @@ export function Settings() {
   const large = useFlag(largeCards);
   const met = useFlag(homeMet);
   const version = Constants.expoConfig?.version;
-  const { repo } = project;
+  const { repo, site } = project;
 
   return (
     <View style={styles.root}>
@@ -60,6 +61,19 @@ export function Settings() {
           <Wordmark size={34} />
           <Text style={styles.what}>A gallery of {demos.length} animations from real apps, rebuilt in React Native.</Text>
           {version ? <Text style={styles.version}>Version {version}</Text> : null}
+          {repo ? (
+            <PressableScale
+              onPress={() => openApp(repo)}
+              accessibilityRole="link"
+              accessibilityLabel="View on GitHub"
+              style={styles.github}>
+              <GitHubMark size={26} color={colors.background} />
+              <Text style={styles.githubText} maxFontSizeMultiplier={1.4}>
+                View on GitHub
+              </Text>
+              <Icon sf="arrow.up.right" ion="open-outline" size={15} color={colors.background} weight="semibold" />
+            </PressableScale>
+          ) : null}
         </View>
 
         <Group title="Animations">
@@ -89,8 +103,21 @@ export function Settings() {
         </Group>
 
         <Group title="Links">
-          {repo ? <Row title="GitHub" end="out" onPress={() => openApp(repo)} /> : <Row title="GitHub" value="Coming soon" />}
-          {repo ? <Row title="Report a bug" end="out" onPress={() => openApp(`${repo}/issues`)} /> : null}
+          <Row
+            leading={<Icon sf="globe" ion="globe-outline" size={20} color={colors.text} />}
+            title="Website"
+            value={site.replace('https://', '')}
+            end="out"
+            onPress={() => openPage(site)}
+          />
+          {repo ? (
+            <Row
+              leading={<Icon sf="ladybug" ion="bug-outline" size={20} color={colors.text} />}
+              title="Report a bug"
+              end="out"
+              onPress={() => openApp(`${repo}/issues`)}
+            />
+          ) : null}
         </Group>
 
         <Group title="Inspiration">
@@ -160,6 +187,24 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 15,
     lineHeight: 22,
+  },
+  github: {
+    height: 58,
+    marginTop: spacing.md,
+    // Out to the edges of the panels below.
+    marginHorizontal: -spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 11,
+    borderRadius: 22,
+    borderCurve: 'continuous',
+    backgroundColor: colors.text,
+  },
+  githubText: {
+    color: colors.background,
+    fontFamily: fonts.semibold,
+    fontSize: 18,
   },
   version: {
     color: colors.textSecondary,
