@@ -1,11 +1,12 @@
-import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
+import * as Haptics from '@/utils/haptics';
 
 import { Avatar, stamp } from './avatar';
 import { ImageViewer } from './community';
@@ -74,7 +75,15 @@ export function DmScreen({ dm, onBack, onSend, onReact, onDelete }: Props) {
             };
             return (
               <View style={[styles.row, isMe ? styles.rowMe : null, { marginTop: prevSame ? 2 : 7 }]}>
-                {!isMe && <View style={styles.avatarSlot}>{!nextSame && <Avatar profile={other} size={28} />}</View>}
+                {!isMe && (
+                  <View style={styles.avatarSlot}>
+                    {!nextSame && (
+                      <Pressable accessibilityRole="button" accessibilityLabel={other?.firstName}>
+                        <Avatar profile={other} size={28} />
+                      </Pressable>
+                    )}
+                  </View>
+                )}
                 <View style={[styles.column, { alignItems: isMe ? 'flex-end' : 'flex-start' }]}>
                   {reply && (
                     <View style={styles.reply}>
@@ -136,12 +145,12 @@ export function DmScreen({ dm, onBack, onSend, onReact, onDelete }: Props) {
         <Pressable onPress={onBack} hitSlop={20} style={{ padding: 2 }} accessibilityLabel="Back">
           <Icon sf="chevron.left" ion="chevron-back" size={24} color={mr.text} weight="semibold" />
         </Pressable>
-        <View style={styles.headerInfo}>
+        <Pressable style={styles.headerInfo} accessibilityRole="button" accessibilityLabel={other?.firstName}>
           <Avatar profile={other} size={36} />
           <Text style={styles.headerName} numberOfLines={1}>
             {other?.firstName}
           </Text>
-        </View>
+        </Pressable>
         <Pressable style={styles.more} accessibilityLabel="More">
           <Icon sf="ellipsis" ion="ellipsis-horizontal" size={20} color={mr.text} weight="medium" />
         </Pressable>

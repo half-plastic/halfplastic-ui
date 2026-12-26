@@ -1,10 +1,9 @@
 import { BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -15,7 +14,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
+import * as Haptics from '@/utils/haptics';
 
 import { ago, Avatar } from './avatar';
 import { MaskedView } from './masked';
@@ -280,9 +281,9 @@ function Badge({ n, small }: { n: number; small?: boolean }) {
 }
 
 const TABS = [
-  { sf: 'house', ion: 'home-outline' },
-  { sf: 'message.fill', ion: 'chatbubble' },
-  { sf: 'bell', ion: 'notifications-outline' },
+  { sf: 'house', ion: 'home-outline', label: 'Home' },
+  { sf: 'message.fill', ion: 'chatbubble', label: 'Chats' },
+  { sf: 'bell', ion: 'notifications-outline', label: 'Notifications' },
 ] as const;
 
 /** The app's three icon-only tabs; Chats is the one we're on. */
@@ -290,10 +291,10 @@ function TabBar({ bottom, unread }: { bottom: number; unread: boolean }) {
   const icons = (
     <View style={styles.tabRow}>
       {TABS.map((t, i) => (
-        <View key={t.sf} style={styles.tab}>
+        <Pressable key={t.sf} style={styles.tab} accessibilityRole="button" accessibilityLabel={t.label}>
           <Icon sf={t.sf} ion={t.ion} size={23} color={i === 1 ? mr.text : 'rgba(255,255,255,0.55)'} />
           {i === 1 && unread && <View style={styles.tabDot} />}
-        </View>
+        </Pressable>
       ))}
     </View>
   );

@@ -1,10 +1,10 @@
 import { BottomSheet } from '@expo/ui';
 import { Button, GlassEffectContainer, HStack, RNHostView, Text, VStack } from '@expo/ui/swift-ui';
 import { buttonBorderShape, buttonStyle, controlSize, font, frame, padding, tint } from '@expo/ui/swift-ui/modifiers';
-import * as Haptics from 'expo-haptics';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import * as Haptics from '@/utils/haptics';
 import type { Message } from './data';
 import { Actions, Preview, type MessageSheetProps } from './message-sheet.shared';
 import { sheetModifiers } from './sheet-modifiers';

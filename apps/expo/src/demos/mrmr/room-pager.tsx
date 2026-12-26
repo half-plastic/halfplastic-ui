@@ -1,6 +1,5 @@
-import * as Haptics from 'expo-haptics';
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -14,6 +13,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
+import { Pressable } from '@/components/pressable';
+import * as Haptics from '@/utils/haptics';
 import { mr } from './theme';
 
 export type PagerHandle = { goTo: (index: number) => void };

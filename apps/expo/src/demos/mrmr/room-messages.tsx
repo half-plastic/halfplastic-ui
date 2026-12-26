@@ -1,9 +1,10 @@
-import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { memo, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
+import { Pressable } from '@/components/pressable';
+import * as Haptics from '@/utils/haptics';
 import { Avatar, stamp } from './avatar';
 import { people, type Message } from './data';
 import { COLOURS, emojiFor, mr, type ReactionKey } from './theme';
@@ -86,6 +87,8 @@ const Row = memo(function Row({ message: m, replyTo, highlighted, onJump, onLong
 
   return (
     <Pressable
+      // A message, not a button: only holding it does something.
+      haptic={false}
       onLongPress={() => {
         if (m.deleted) return;
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

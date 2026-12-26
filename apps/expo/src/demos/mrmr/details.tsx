@@ -2,10 +2,11 @@ import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
 import { Icon, type IconProps } from '@/components/icon';
 
 import { Avatar } from './avatar';
@@ -170,9 +171,9 @@ export function Details({ community: c, onBack, onOpenRoom, onMember }: Props) {
                     <Text style={[styles.section, styles.gap]}>Tags</Text>
                     <View style={styles.tags}>
                       {c.tags.map((t) => (
-                        <View key={t} style={styles.tag}>
+                        <Pressable key={t} style={styles.tag} accessibilityRole="button" accessibilityLabel={t}>
                           <Text style={styles.tagText}>{t}</Text>
-                        </View>
+                        </Pressable>
                       ))}
                     </View>
                   </>

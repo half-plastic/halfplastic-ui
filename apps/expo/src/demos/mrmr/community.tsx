@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import { useState, type Ref } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/pressable';
 import { Icon } from '@/components/icon';
 
 import { Composer, useKeyboardLift } from './composer';
@@ -110,7 +111,7 @@ export function ImageViewer({ message, onClose }: { message: Message | null; onC
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={!!message?.image} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={styles.viewer} onPress={onClose}>
+      <Pressable haptic={false} style={styles.viewer} onPress={onClose}>
         {message?.image && <Image source={message.image} style={styles.viewerImage} contentFit="contain" />}
         <Pressable onPress={onClose} style={[styles.viewerClose, { top: insets.top + 12 }]} accessibilityLabel="Close">
           <Icon sf="xmark" ion="close" size={16} color="#fff" weight="semibold" />

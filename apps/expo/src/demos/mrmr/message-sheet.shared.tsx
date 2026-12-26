@@ -1,10 +1,11 @@
 import { BottomSheet, RNHostView } from '@expo/ui';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
 import { StyleSheet, Text, View } from 'react-native';
-import { GestureHandlerRootView, Pressable } from 'react-native-gesture-handler';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { GesturePressable as Pressable } from '@/components/pressable';
 import { Icon, type IconProps } from '@/components/icon';
+import * as Haptics from '@/utils/haptics';
 
 import { Avatar } from './avatar';
 import { ME, people, type Message } from './data';
