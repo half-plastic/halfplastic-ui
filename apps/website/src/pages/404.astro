@@ -1,0 +1,41 @@
+---
+import Card from '../components/Card.astro';
+import Base from '../layouts/Base.astro';
+import { demos, href, project } from '../lib/data';
+---
+
+<Base title={`Page not found: ${project.name}`} description="There is no page at this address." noindex>
+  <h1>There is no page here</h1>
+  <p>The address may have a typo, or the animation has a new name. <a class="link" href={href()}>See all {demos.length} animations</a>, or one of the newest.</p>
+  <h2 class="sr">The newest</h2>
+  <ul>
+    {demos.slice(0, 3).map((demo) => <Card demo={demo} />)}
+  </ul>
+</Base>
+
+<script>
+  import '../scripts/previews';
+</script>
+
+<style>
+  h1 {
+    margin-block: clamp(16px, 3vw, 40px) 12px;
+    font-size: clamp(34px, 5vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 260px));
+    gap: var(--gap);
+    margin-top: 36px;
+  }
+  @media (max-width: 639px) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    ul > :global(:last-child) {
+      display: none;
+    }
+  }
+</style>

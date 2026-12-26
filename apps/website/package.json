@@ -1,0 +1,30 @@
+{
+  "name": "@halfplastic/website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-data": "node scripts/prepare.mjs",
+    "predev": "npm run prepare-data",
+    "dev": "astro dev",
+    "prebuild": "npm run prepare-data",
+    "build": "astro build",
+    "preview": "astro preview",
+    "precheck": "npm run prepare-data",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/outfit": "^6.0.0",
+    "@fontsource/hanken-grotesk": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "astro": "^7.5.3",
+    "shiki": "^4.8.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.3"
+  }
+}

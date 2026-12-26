@@ -1,0 +1,288 @@
+---
+import { codePath, count, href, onGitHub, type Demo } from '../lib/data';
+import { highlight } from '../lib/highlight';
+
+interface Props {
+  demo: Demo;
+}
+
+const { demo } = Astro.props;
+const [entry] = demo.files;
+const lines = demo.files.reduce((sum, f) => sum + f.lines, 0);
+const parts = [
+  { label: demo.root.replace('apps/expo/src/', ''), files: demo.files.filter((f) => f.local) },
+  { label: 'Shared by the project', files: demo.files.filter((f) => !f.local) },
+].filter((p) => p.files.length);
+const folder = demo.assets.map((a) => ({ name: `assets/${a}`, url: onGitHub(`apps/expo/assets/${a}`) }));
+const numbers = Array.from({ length: entry.lines }, (_, i) => i + 1).join('\n');
+---
+
+<section class="code" aria-labelledby="code" data-code={href('code/')}>
+  <header>
+    <h2 id="code">Code</h2>
+    <p class="quiet">{count(demo.files.length, 'file')}, {count(lines, 'line')}</p>
+  </header>
+
+  <div class="viewer" data-copy-box>
+    <nav aria-label="Files">
+      {
+        parts.map(({ label, files }) => (
+          <>
+            <p class="quiet">{label}</p>
+            <ul>
+              {files.map((f) => (
+                <li>
+                  <a
+                    href={onGitHub(f.path, 'blob') ?? `${href('code/')}${codePath(f)}.txt`}
+                    data-file={codePath(f)}
+                    data-lines={f.lines}
+                    aria-current={f === entry ? 'true' : undefined}
+                  >
+                    {f.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
+    </nav>
+    <div class="file">
+      <div class="bar">
+        <span class="name" data-name>{entry.name}</span>
+        <label class="pick">
+          <span class="sr">File</span>
+          <select data-pick>
+            {
+              parts.map(({ label, files }) => (
+                <optgroup label={label}>
+                  {files.map((f) => (
+                    <option value={codePath(f)}>{f.name}</option>
+                  ))}
+                </optgroup>
+              ))
+            }
+          </select>
+        </label>
+        <button type="button" data-copy>Copy</button>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label={entry.name} data-scroll>
+        <pre class="numbers" aria-hidden="true" data-numbers>{numbers}</pre>
+        <pre><code data-body set:html={await highlight(entry.path)} /></pre>
+      </div>
+      <p class="sr" role="status" data-said></p>
+    </div>
+  </div>
+
+  <dl class="quiet">
+    <div>
+      <dt>Packages</dt>
+      <dd>{demo.packages.join(', ')}</dd>
+    </div>
+    {
+      folder.length > 0 && (
+        <div>
+          <dt>Pictures and other files</dt>
+          <dd>
+            {folder.map(({ name, url }, i) => (
+              <>
+                {i > 0 && ', '}
+                {url ? <a class="link" href={url}>{name}</a> : name}
+              </>
+            ))}
+          </dd>
+        </div>
+      )
+    }
+  </dl>
+</section>
+
+<script>
+  import '../scripts/code';
+  import '../scripts/copy';
+</script>
+
+<style>
+  .code {
+    margin-top: 72px;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-size: 28px;
+  }
+  .viewer {
+    display: grid;
+    height: min(78svh, 860px);
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--code);
+  }
+  nav {
+    display: none;
+  }
+  .file {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 10px 10px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .name {
+    display: none;
+    font: 13.5px var(--mono);
+  }
+  .pick {
+    min-width: 0;
+    flex: 1;
+  }
+  select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--surface);
+    font-size: 16px;
+  }
+  .bar button {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 20px;
+    background: var(--surface);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .scroll {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    overflow: auto;
+    font: 13px/1.65 var(--mono);
+    color: #dddcd4;
+    tab-size: 2;
+  }
+  .scroll:focus-visible {
+    outline-offset: -3px;
+    border-radius: 0 0 24px 24px;
+  }
+  .scroll[aria-busy='true'] {
+    opacity: 0.5;
+  }
+  pre {
+    font: inherit;
+    padding: 16px 24px 24px 0;
+  }
+  code {
+    font: inherit;
+  }
+  .numbers {
+    position: sticky;
+    left: 0;
+    padding-inline: 16px;
+    text-align: right;
+    background: var(--code);
+    color: #85857f;
+    user-select: none;
+  }
+  @media (max-width: 639px) {
+    .numbers {
+      display: none;
+    }
+    pre {
+      padding-left: 16px;
+    }
+  }
+  @media (min-width: 900px) {
+    .viewer {
+      grid-template-columns: 270px minmax(0, 1fr);
+    }
+    nav {
+      display: block;
+      min-height: 0;
+      overflow: auto;
+      padding: 18px 10px;
+      border-right: 1px solid var(--line);
+      scrollbar-width: thin;
+    }
+    nav p {
+      padding: 0 10px 6px;
+      font-size: 14px;
+    }
+    nav ul + p {
+      margin-top: 20px;
+    }
+    nav a {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font: 13px/1.4 var(--mono);
+      overflow-wrap: anywhere;
+    }
+    nav a:focus-visible {
+      outline-offset: -2px;
+    }
+    nav a[aria-current] {
+      background: var(--surface-up);
+    }
+    .pick {
+      display: none;
+    }
+    .name {
+      display: block;
+    }
+  }
+  @media (hover: hover) {
+    nav a:not([aria-current]):hover {
+      background: var(--surface);
+    }
+  }
+
+  code :global(.c) {
+    color: #92928c;
+  }
+  code :global(.k) {
+    color: #9fb9c4;
+  }
+  code :global(.s) {
+    color: #ecc48f;
+  }
+  code :global(.n) {
+    color: #f2a78d;
+  }
+  code :global(.f) {
+    color: #7ddcee;
+  }
+  code :global(.t) {
+    color: #c5d3a0;
+  }
+
+  dl {
+    display: grid;
+    gap: 6px;
+    margin-top: 18px;
+    font-size: 15px;
+  }
+  dt {
+    display: inline;
+    color: var(--text);
+  }
+  dt::after {
+    content: ': ';
+  }
+  dd {
+    display: inline;
+    overflow-wrap: anywhere;
+  }
+</style>

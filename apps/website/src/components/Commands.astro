@@ -1,0 +1,43 @@
+---
+import { project } from '../lib/data';
+
+/** From nothing to a QR code. */
+const cloned = project.repo ? `${project.repo.split('/').pop()}/` : '';
+const steps = [...(project.repo ? [`git clone ${project.repo}`] : []), `cd ${cloned}apps/expo`, 'npm install', 'npx expo start'];
+---
+
+<div class="commands" data-copy-box>
+  <pre tabindex="0" role="region" aria-label="Commands to run the app"><code>{steps.join('\n')}</code></pre>
+  <button type="button" data-copy>Copy</button>
+</div>
+
+<style>
+  .commands {
+    position: relative;
+    min-width: 0;
+    border-radius: 18px;
+    background: var(--code);
+  }
+  pre {
+    overflow-x: auto;
+    padding: 16px 20px;
+    border-radius: inherit;
+    font: 13.5px/1.75 var(--mono);
+  }
+  button {
+    position: absolute;
+    /* Beside the last command, which is short. */
+    right: 8px;
+    bottom: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 18px;
+    background: var(--surface);
+    font-size: 14px;
+    font-weight: 500;
+  }
+</style>
+
+<script>
+  import '../scripts/copy';
+</script>

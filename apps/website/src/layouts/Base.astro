@@ -1,0 +1,148 @@
+---
+import '@fontsource-variable/outfit/index.css';
+import '@fontsource/hanken-grotesk/latin-800.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '../styles/global.css';
+
+import outfit from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
+import hanken from '@fontsource/hanken-grotesk/files/hanken-grotesk-latin-800-normal.woff2?url';
+import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+import { getImage } from 'astro:assets';
+
+import Wordmark from '../components/Wordmark.astro';
+import iconSquare from '../generated/brand/icon.png';
+import iconRounded from '../generated/brand/icon-rounded.png';
+import og from '../assets/og.png';
+import { href, project } from '../lib/data';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Leaves the small name at the top out, where the page opens with a large one. */
+  opening?: boolean;
+  /** Not for search engines. */
+  noindex?: boolean;
+}
+
+const { title, description, opening = false, noindex = false } = Astro.props;
+
+const favicon = await getImage({ src: iconRounded, width: 96, height: 96, format: 'png' });
+const touchIcon = await getImage({ src: iconSquare, width: 180, height: 180, format: 'png' });
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const picture = new URL(og.src, Astro.site);
+const here = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#161616" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/png" sizes="96x96" href={favicon.src} />
+    <link rel="apple-touch-icon" href={touchIcon.src} />
+    {[outfit, hanken, serif].map((font) => <link rel="preload" as="font" type="font/woff2" href={font} crossorigin />)}
+    <link rel="sitemap" href={href('sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={project.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={picture} />
+    <meta property="og:image:width" content={String(og.width)} />
+    <meta property="og:image:height" content={String(og.height)} />
+    <meta property="og:image:alt" content={`${project.name}: phones playing four of the animations`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    {
+      !opening && (
+        <header class="site-header">
+          <a class="home" href={href()} aria-label={`${project.name}, home`}>
+            <Wordmark />
+          </a>
+          <nav aria-label="Site">
+            <a href={href('about/')} aria-current={here === href('about/') ? 'page' : undefined}>
+              About
+            </a>
+            {project.repo && <a href={project.repo}>GitHub&nbsp;↗</a>}
+          </nav>
+        </header>
+      )
+    }
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>Studies of other people’s apps, not affiliated with any of them. The code is MIT licensed.</p>
+      <nav aria-label="Footer">
+        <a class="link" href={href('about/')}>About and credits</a>
+        {project.repo && <a class="link" href={project.repo}>GitHub</a>}
+      </nav>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 10;
+    padding: 10px 16px;
+    border-radius: 20px;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .skip:not(:focus) {
+    translate: 0 -200%;
+  }
+  main:focus {
+    outline: none;
+  }
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 76px;
+  }
+  .home {
+    font-size: 27px;
+    padding-block: 8px;
+  }
+  nav {
+    display: flex;
+    gap: 24px;
+  }
+  .site-header nav a {
+    padding-block: 10px;
+    font-weight: 500;
+  }
+  .site-header nav a[aria-current] {
+    color: var(--accent);
+  }
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 40px;
+    margin-top: 96px;
+    padding-block: 28px 36px;
+    font-size: 15px;
+    color: var(--quiet);
+  }
+  @media (hover: hover) {
+    .site-header nav a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.3em;
+    }
+  }
+</style>

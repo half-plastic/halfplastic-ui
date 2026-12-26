@@ -1,0 +1,36 @@
+---
+/** Starts and stops the recording beside it. On the gallery it is only there while previews don't play by themselves. */
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<button type="button" class="play" data-play data-label={label} aria-label={`Play ${label}`}><span class="mark"></span></button>
+
+<style>
+  .play {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--on-stage);
+  }
+  .play:focus-visible {
+    outline-color: var(--on-stage);
+  }
+  .mark {
+    width: 14px;
+    height: 16px;
+    background: var(--stage);
+    /* A triangle, then two bars. */
+    clip-path: polygon(8% 0, 100% 50%, 100% 50%, 8% 100%);
+  }
+  .play[data-on] .mark {
+    clip-path: polygon(0 0, 34% 0, 34% 100%, 66% 100%, 66% 0, 100% 0, 100% 100%, 0 100%);
+  }
+</style>

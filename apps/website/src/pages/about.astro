@@ -1,0 +1,154 @@
+---
+import AppIcon from '../components/AppIcon.astro';
+import Commands from '../components/Commands.astro';
+import Base from '../layouts/Base.astro';
+import { count, demos, groupHref, kinds, linkNames, onGitHub, project, shortName } from '../lib/data';
+
+const appKind = kinds.find((k) => k.id === 'app')!;
+const makers = appKind.groups.map((group) => ({ group, demo: demos.find((d) => d.slug === group.slugs[0])! }));
+const licence = onGitHub('LICENSE', 'blob');
+---
+
+<Base
+  title={`About and credits: ${project.name}`}
+  description={`What ${project.name} is, how to run it with Expo Go, and who made the ${makers.length} apps its animations are studied from.`}
+>
+  <h1>About</h1>
+
+  <div class="columns">
+    <section>
+      <h2>What it is</h2>
+      <p>
+        {demos.length} animations from iPhone apps, rebuilt in React Native by looking closely at the originals. They come as one
+        app you can run on a phone, and the code of each is in a folder you can copy.
+      </p>
+      <p>
+        It uses Expo, Reanimated, Gesture Handler and Skia. The recordings on this site are of the rebuilt versions, not of the
+        apps themselves.
+      </p>
+      <p>
+        {project.name} is not affiliated with, or endorsed by, any of the apps or their makers. To see how something really feels,
+        get the original: every one that is out is linked below.
+      </p>
+    </section>
+
+    <section id="run">
+      <h2>Run the app</h2>
+      <Commands />
+      <p>
+        Then scan the code in the terminal with <a class="link" href="https://expo.dev/go">Expo Go</a> on your phone, or press i for
+        the iOS simulator. You need Node installed.
+      </p>
+    </section>
+
+    <section>
+      <h2>Licence</h2>
+      <p>
+        The code is under the {licence ? <a class="link" href={licence}>MIT licence</a> : 'MIT licence'}: use it, change it, ship it. App
+        names, icons and some of the pictures belong to their owners and are not covered by it.
+      </p>
+    </section>
+
+    <section>
+      <h2>Where the idea comes from</h2>
+      <p>
+        <a class="link" href="https://makeitanimated.dev/">Make It Animated</a> showed how good a phone full of other apps’
+        interactions can be. <a class="link" href="https://rnmotion.dev/">rnmotion</a> showed how to share React Native motion as
+        open source.
+      </p>
+    </section>
+  </div>
+
+  <section class="makers" aria-labelledby="makers">
+    <h2 id="makers">Who made the originals</h2>
+    <ul>
+      {
+        makers.map(({ group, demo }) => (
+          <li>
+            <AppIcon demo={demo} size={44} tilt />
+            <div>
+              <h3>{shortName(demo.app)}</h3>
+              <p class="quiet">
+                {demo.credit ? `by ${demo.credit.by}` : 'Maker not known yet'}
+                {demo.credit?.about && <><br />{demo.credit.about}</>}
+              </p>
+              <p class="links">
+                <a class="link" href={groupHref(appKind, group)}>{count(group.slugs.length, 'animation')}</a>
+                {demo.credit?.links.map((l) => (
+                  <a class="link" href={l.url} aria-label={`${linkNames[l.kind]}: ${l.label}`}>
+                    {l.kind === 'x' ? l.label : linkNames[l.kind]}
+                  </a>
+                ))}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    margin-block: clamp(16px, 3vw, 40px) clamp(24px, 3vw, 44px);
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    margin-bottom: 12px;
+    font-size: 21px;
+    line-height: 1.3;
+  }
+  .columns {
+    display: grid;
+    gap: 48px clamp(32px, 6vw, 112px);
+  }
+  .columns section {
+    max-width: 38em;
+    min-width: 0;
+    scroll-margin-top: 24px;
+  }
+  .columns p + p,
+  .columns :global(.commands) + p {
+    margin-top: 0.8em;
+  }
+  @media (min-width: 900px) {
+    .columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .makers {
+    margin-top: 80px;
+  }
+  .makers h2 {
+    margin-bottom: 20px;
+  }
+  .makers ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 0 var(--gap);
+  }
+  .makers li {
+    display: flex;
+    gap: 16px;
+    padding-block: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .makers h3 {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .makers p {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+  .links a {
+    padding-block: 5px;
+  }
+</style>

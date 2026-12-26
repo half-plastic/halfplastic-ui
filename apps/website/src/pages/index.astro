@@ -1,0 +1,338 @@
+---
+import AppIcon from '../components/AppIcon.astro';
+import Card from '../components/Card.astro';
+import Commands from '../components/Commands.astro';
+import Wordmark from '../components/Wordmark.astro';
+import Base from '../layouts/Base.astro';
+import { count, demos, groupHref, href, kinds, project } from '../lib/data';
+
+const total = demos.length;
+const first = (slug: string) => demos.find((d) => d.slug === slug)!;
+const groups = kinds.map(({ id, groups }) => ({ id, groups: groups.map(({ key, label, slugs }) => ({ key, label, slugs })) }));
+---
+
+<Base
+  opening
+  title={`${project.name}: React Native animations from real apps`}
+  description={`${total} open-source React Native animations rebuilt from real iPhone apps. Watch each one, read its code and try it on your phone with Expo Go.`}
+>
+  <script is:inline slot="head">
+    // The grid waits for its filter instead of showing everything first.
+    if (/[?&](design|app|effect|q)=/.test(location.search)) document.documentElement.classList.add('narrowing');
+  </script>
+  <noscript slot="head"><style is:inline>.tools, .chips { display: none !important; }</style></noscript>
+
+  <div class="opening">
+    <h1><Wordmark /></h1>
+    <div class="about">
+      <p class="line">Animations from real iPhone apps, rebuilt in React Native, with the code to copy.</p>
+      <p class="quiet">{total} open-source animations</p>
+      <ul class="ways">
+        {project.repo && <li><a class="link" href={project.repo}>GitHub&nbsp;↗</a></li>}
+        <li><a class="link" href={href('about/#run')}>Try the app</a></li>
+        <li><a class="link" href={href('about/')}>About</a></li>
+      </ul>
+    </div>
+    <div class="run"><Commands /></div>
+  </div>
+
+  <section id="gallery" aria-label="Animations">
+    <h2 class="sr">Animations</h2>
+    <div class="tools">
+      <div class="kinds" role="group" aria-label="Filter by">
+        {
+          kinds.map((kind, i) => (
+            <button type="button" data-kind={kind.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {kind.label}
+            </button>
+          ))
+        }
+      </div>
+      <form class="search" role="search" action={href()}>
+        <label for="q" class="sr">Search animations</label>
+        <span class="glass" aria-hidden="true"></span>
+        <input id="q" name="q" type="search" placeholder="Apps, effects, ideas" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
+        <button type="button" class="clear" aria-label="Clear search" hidden>×</button>
+      </form>
+    </div>
+
+    {
+      kinds.map((kind, i) => (
+        <ul class="chips" data-chips={kind.id} aria-label={`${kind.label} groups`} hidden={i > 0}>
+          <li>
+            <a class="chip" href={href()} data-group="" aria-current="true">
+              All <small>{total}</small>
+            </a>
+          </li>
+          {kind.groups.map((group) => (
+            <li>
+              <a class:list={['chip', kind.id === 'app' && 'with-icon']} href={groupHref(kind, group)} data-group={group.key}>
+                {kind.id === 'app' && <AppIcon demo={first(group.slugs[0])} size={24} />}
+                {group.label}
+                {group.slugs.length > 1 && (
+                  <small>
+                    {group.slugs.length}
+                    <span class="sr"> animations</span>
+                  </small>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+
+    <div class="status">
+      <p data-status role="status">{count(total, 'animation')}, newest first</p>
+      <button type="button" class="link" data-previews>Pause previews</button>
+    </div>
+
+    <ul class="grid">
+      {demos.map((demo, i) => <Card demo={demo} eager={i < 4} />)}
+    </ul>
+
+    <div class="nothing" hidden>
+      <p class="line" data-nothing></p>
+      <p class="quiet">Try one of these</p>
+      <ul>
+        {
+          kinds[0].groups.slice(0, 6).map((group) => (
+            <li>
+              <a class="chip" href={groupHref(kinds[0], group)} data-group={group.key} data-of="design">
+                {group.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+  <script type="application/json" id="groups" set:html={JSON.stringify(groups)} />
+</Base>
+
+<script>
+  import '../scripts/gallery';
+  import '../scripts/previews';
+</script>
+
+<style>
+  .opening {
+    display: grid;
+    gap: 20px 48px;
+    padding-block: clamp(20px, 3vw, 40px) clamp(20px, 2.6vw, 36px);
+  }
+  h1 {
+    /* As wide as a phone allows. */
+    font-size: min(17.4vw, 84px);
+    margin-left: -0.02em;
+  }
+  .line {
+    max-width: 27em;
+    font-size: clamp(18px, 1.5vw, 21px);
+    line-height: 1.35;
+  }
+  .about .quiet {
+    margin-top: 6px;
+  }
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    margin-top: 10px;
+    font-weight: 500;
+  }
+  .ways a {
+    display: block;
+    padding-block: 6px;
+  }
+  .run {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .opening {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: end;
+    }
+    h1 {
+      font-size: clamp(76px, 7.6vw, 132px);
+    }
+  }
+  @media (min-width: 1560px) {
+    .opening {
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 520px);
+    }
+    .run {
+      display: block;
+    }
+  }
+
+  #gallery {
+    scroll-margin-top: 0;
+  }
+  .tools {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-inline: calc(var(--side) * -1);
+    padding: 10px var(--side) 8px;
+    background: var(--bg);
+  }
+  .kinds {
+    display: flex;
+    margin-left: -8px;
+  }
+  .kinds button {
+    height: 44px;
+    padding: 0 8px;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--quiet);
+    transition: color 0.15s;
+  }
+  .kinds button[aria-pressed='true'] {
+    color: var(--text);
+  }
+  .search {
+    position: relative;
+    flex: 1;
+    max-width: 340px;
+  }
+  .search input {
+    width: 100%;
+    height: 44px;
+    padding: 0 40px 0 42px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--surface);
+    font-size: 16px;
+    text-overflow: ellipsis;
+    appearance: none;
+  }
+  .search:has(.clear[hidden]) input {
+    padding-right: 12px;
+  }
+  .search input::placeholder {
+    color: var(--quiet);
+    opacity: 1;
+  }
+  .search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  /* A ring and a handle. */
+  .glass {
+    position: absolute;
+    top: 14px;
+    left: 17px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--quiet);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .glass::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 7px;
+    width: 7px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--quiet);
+    rotate: 45deg;
+  }
+  .clear {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--quiet);
+  }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    margin-inline: calc(var(--side) * -1);
+    padding: 4px var(--side);
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: var(--side);
+  }
+  .chips li {
+    /* Holds on to the words for screen readers, which would widen the page. */
+    position: relative;
+    flex: none;
+  }
+  .with-icon {
+    padding-left: 7px;
+  }
+  @media (min-width: 900px) {
+    .chips {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+  }
+
+  .status {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0 12px;
+    font-size: 15px;
+    color: var(--quiet);
+  }
+  .status button {
+    padding-block: 6px;
+    white-space: nowrap;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
+    gap: clamp(22px, 2.4vw, 34px) var(--gap);
+  }
+  @media (min-width: 640px) {
+    .grid {
+      --columns: 3;
+    }
+  }
+  @media (min-width: 900px) {
+    .grid {
+      --columns: 4;
+    }
+  }
+  @media (min-width: 1240px) {
+    .grid {
+      --columns: 5;
+    }
+  }
+  @media (min-width: 1700px) {
+    .grid {
+      --columns: 6;
+    }
+  }
+  /* Not only out of sight: nothing in it should start loading. */
+  :global(.narrowing) .grid {
+    display: none;
+  }
+
+  .nothing {
+    padding-block: 32px 80px;
+  }
+  .nothing .line {
+    overflow-wrap: anywhere;
+  }
+  .nothing ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+</style>

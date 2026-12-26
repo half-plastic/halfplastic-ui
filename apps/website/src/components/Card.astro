@@ -1,0 +1,91 @@
+---
+import { shortName, type Demo } from '../lib/data';
+import { href } from '../lib/data';
+import AppIcon from './AppIcon.astro';
+import Phone from './Phone.astro';
+import PlayButton from './PlayButton.astro';
+
+interface Props {
+  demo: Demo;
+  eager?: boolean;
+}
+
+const { demo, eager } = Astro.props;
+const app = shortName(demo.app);
+---
+
+<li class="card" data-slug={demo.slug}>
+  <a href={href(`${demo.slug}/`)}>
+    <span class="stage">
+      <Phone demo={demo} plays eager={eager} sizes="(min-width: 1700px) 190px, (min-width: 1240px) 13vw, (min-width: 900px) 16vw, (min-width: 640px) 21vw, 31vw" />
+    </span>
+    <span class="names">
+      <AppIcon demo={demo} tilt />
+      <span class="text">
+        <span class="app">{app}</span>
+        <h3>{demo.title}</h3>
+      </span>
+    </span>
+  </a>
+  <div class="control"><PlayButton label={`${app}, ${demo.title}`} /></div>
+</li>
+
+<style>
+  .card {
+    position: relative;
+    min-width: 0;
+  }
+  a {
+    display: block;
+    border-radius: 26px;
+  }
+  .stage {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1.5;
+    border-radius: clamp(20px, 2.2vw, 30px);
+    background: var(--stage);
+    --phone: 64.3%;
+  }
+  .names {
+    display: flex;
+    gap: 10px;
+    padding: 12px 3px 0;
+  }
+  .text {
+    min-width: 0;
+  }
+  .app {
+    display: block;
+    font-size: 14px;
+    line-height: 18px;
+    color: var(--quiet);
+  }
+  h3 {
+    font-size: 16px;
+    line-height: 20px;
+    text-wrap: pretty;
+  }
+  .control {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 1 / 1.5;
+    pointer-events: none;
+  }
+  .control > :global(button) {
+    pointer-events: auto;
+  }
+  :global(html[data-motion='off']) .control {
+    display: block;
+  }
+  @media (hover: hover) {
+    a:hover h3 {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+</style>
