@@ -62,7 +62,7 @@
     },
     "updates": {
       "url": "https://u.expo.dev/4056b75b-5b2b-4a00-bf54-2152f5ddb22b",
-      "assetPatternsToBeBundled": ["assets/updates/**", "node_modules/expo-router/assets/**"]
+      "assetPatternsToBeBundled": ["assets/updates/**", "assets/previews/blinkit.*", "node_modules/expo-router/assets/**"]
     }
   }
 }
