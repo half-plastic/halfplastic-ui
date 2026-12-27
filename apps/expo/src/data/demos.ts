@@ -74,15 +74,14 @@ export const demos: Demo[] = [
     preview: { still: require('@/assets/previews/corner-profile.webp'), video: require('@/assets/previews/corner-profile.mp4') },
   },
   {
-    slug: 'airbnb',
-    app: 'Airbnb',
-    title: 'Where to?',
+    slug: 'rex',
+    app: 'Rex',
+    title: 'Terminal panes & overview',
     description:
-      'A page of homes with a search pill on top. Tap it and the pill grows into a card with maps to choose from, When and Who appear under it, and the page behind goes pale and out of focus. Tap the field and the card keeps growing until it fills the screen, just as the keyboard arrives. Pick a place, then your dates and who is coming, and the three cards trade heights as you go. Pull them down and it all folds back into the pill. You can turn it around at any point on the way.',
-    tags: ['search', 'morph', 'blur', 'spring', 'keyboard', 'gestures'],
-    icon: { kind: 'image', source: require('@/assets/icons/airbnb.webp'), background: '#FF385C' },
-    preview: { still: require('@/assets/previews/airbnb.webp'), video: require('@/assets/previews/airbnb.mp4') },
-    homeAt: 0.75,
+      'Terminals on your other machines, a swipe apart. Pull sideways to go from pane to pane while a small map in the corner follows your finger. Pinch, and the whole terminal shrinks into its place among the session’s other tabs; swipe on to the next session, then tap one and it grows back to fill the screen. Any of it can be caught half-way. The shell is a pretend one that knows a few commands, and the gear switches between dark and light.',
+    tags: ['gestures', 'pinch', 'zoom', 'pager', 'keyboard', 'liquid glass'],
+    icon: { kind: 'image', source: require('@/assets/icons/rex.webp'), background: '#FFFFFF' },
+    preview: { still: require('@/assets/previews/rex.webp'), video: require('@/assets/previews/rex.mp4') },
   },
   {
     slug: 'corner-search',
@@ -159,6 +158,16 @@ export const demos: Demo[] = [
     homeAt: 0.4,
   },
   {
+    slug: 'kaeruchi',
+    app: 'Kaeruchi',
+    title: 'Pixel pet handheld',
+    description:
+      'A habit tracker dressed as a nineties toy. Three pearly buttons drive a green LCD whose pixels are as slow as the real thing: tick a task and Pip hops for joy, leaving ghosts behind and throwing hearts; travel and the kitchen is wiped away a column at a time. The pink case catches a light that never sits still, so tilt the phone and watch it slide. Finish all five and Pip grows up.',
+    tags: ['pixel art', 'skia', 'shader', 'haptics', 'retro'],
+    icon: { kind: 'logo', Logo: KaeruchiLogo, scale: 0.7, background: '#B3BF97', color: '#262F21' },
+    preview: { still: require('@/assets/previews/kaeruchi.webp'), video: require('@/assets/previews/kaeruchi.mp4') },
+  },
+  {
     slug: 'granola-frosty',
     app: 'Granola',
     title: 'Ask anything under frost',
@@ -169,16 +178,6 @@ export const demos: Demo[] = [
     preview: { still: require('@/assets/previews/granola-frosty.webp'), video: require('@/assets/previews/granola-frosty.mp4') },
   },
   {
-    slug: 'polymarket',
-    app: 'Polymarket',
-    title: 'Watch and chat',
-    description:
-      'A tennis match with its prices on one page and its chat on the other. Swipe between them and the pages slide, buttons and all, but the two players stay: they move up and shrink into a small scoreboard while the title fades, and each ranking turns into a price half-way. Stop your finger anywhere and it all stops with you. The match plays on throughout, the lines creep along, people type, and you can answer or send up a heart.',
-    tags: ['pager', 'gestures', 'video', 'chat', 'chart', 'numbers', 'keyboard'],
-    icon: { kind: 'image', source: require('@/assets/icons/polymarket.webp'), background: '#1F6BFF' },
-    preview: { still: require('@/assets/previews/polymarket.webp'), video: require('@/assets/previews/polymarket.mp4') },
-  },
-  {
     slug: 'district',
     app: 'District',
     title: 'Movie cards & seat map',
@@ -187,6 +186,16 @@ export const demos: Demo[] = [
     tags: ['shared element', 'pager', 'video', 'pinch', 'liquid glass'],
     icon: { kind: 'image', source: require('@/assets/icons/district.png'), background: '#7A34D6' },
     preview: { still: require('@/assets/previews/district.webp'), video: require('@/assets/previews/district.mp4') },
+  },
+  {
+    slug: 'polymarket',
+    app: 'Polymarket',
+    title: 'Watch and chat',
+    description:
+      'A tennis match with its prices on one page and its chat on the other. Swipe between them and the pages slide, buttons and all, but the two players stay: they move up and shrink into a small scoreboard while the title fades, and each ranking turns into a price half-way. Stop your finger anywhere and it all stops with you. The match plays on throughout, the lines creep along, people type, and you can answer or send up a heart.',
+    tags: ['pager', 'gestures', 'video', 'chat', 'chart', 'numbers', 'keyboard'],
+    icon: { kind: 'image', source: require('@/assets/icons/polymarket.webp'), background: '#1F6BFF' },
+    preview: { still: require('@/assets/previews/polymarket.webp'), video: require('@/assets/previews/polymarket.mp4') },
   },
   {
     slug: 'kissaten',
@@ -269,16 +278,6 @@ export const demos: Demo[] = [
     preview: { still: require('@/assets/previews/archiv.webp'), video: require('@/assets/previews/archiv.mp4') },
   },
   {
-    slug: 'rex',
-    app: 'Rex',
-    title: 'Terminal panes & overview',
-    description:
-      'Terminals on your other machines, a swipe apart. Pull sideways to go from pane to pane while a small map in the corner follows your finger. Pinch, and the whole terminal shrinks into its place among the session’s other tabs; swipe on to the next session, then tap one and it grows back to fill the screen. Any of it can be caught half-way. The shell is a pretend one that knows a few commands, and the gear switches between dark and light.',
-    tags: ['gestures', 'pinch', 'zoom', 'pager', 'keyboard', 'liquid glass'],
-    icon: { kind: 'image', source: require('@/assets/icons/rex.webp'), background: '#FFFFFF' },
-    preview: { still: require('@/assets/previews/rex.webp'), video: require('@/assets/previews/rex.mp4') },
-  },
-  {
     slug: 'lckdn-wire',
     app: 'LCKDN',
     title: 'Barbed wire',
@@ -317,16 +316,6 @@ export const demos: Demo[] = [
     tags: ['pager', 'sheet', 'liquid glass', 'timer', 'text'],
     icon: { kind: 'image', source: require('@/assets/icons/crouton.webp'), background: '#D9CBB8' },
     preview: { still: require('@/assets/previews/crouton-steps.webp'), video: require('@/assets/previews/crouton-steps.mp4') },
-  },
-  {
-    slug: 'kaeruchi',
-    app: 'Kaeruchi',
-    title: 'Pixel pet handheld',
-    description:
-      'A habit tracker dressed as a nineties toy. Three pearly buttons drive a green LCD whose pixels are as slow as the real thing: tick a task and Pip hops for joy, leaving ghosts behind and throwing hearts; travel and the kitchen is wiped away a column at a time. The pink case catches a light that never sits still, so tilt the phone and watch it slide. Finish all five and Pip grows up.',
-    tags: ['pixel art', 'skia', 'shader', 'haptics', 'retro'],
-    icon: { kind: 'logo', Logo: KaeruchiLogo, scale: 0.7, background: '#B3BF97', color: '#262F21' },
-    preview: { still: require('@/assets/previews/kaeruchi.webp'), video: require('@/assets/previews/kaeruchi.mp4') },
   },
   {
     slug: 'places',
@@ -517,6 +506,17 @@ export const demos: Demo[] = [
     tags: ['onboarding', 'keyboard', 'dialog', 'otp', 'sheet'],
     icon: { kind: 'logo', Logo: TenTenLogo, scale: 0.46, background: '#FF0000', color: '#FFFFFF' },
     preview: { still: require('@/assets/previews/tenten.webp'), video: require('@/assets/previews/tenten.mp4') },
+  },
+  {
+    slug: 'airbnb',
+    app: 'Airbnb',
+    title: 'Where to?',
+    description:
+      'A page of homes with a search pill on top. Tap it and the pill grows into a card with maps to choose from, When and Who appear under it, and the page behind goes pale and out of focus. Tap the field and the card keeps growing until it fills the screen, just as the keyboard arrives. Pick a place, then your dates and who is coming, and the three cards trade heights as you go. Pull them down and it all folds back into the pill. You can turn it around at any point on the way.',
+    tags: ['search', 'morph', 'blur', 'spring', 'keyboard', 'gestures'],
+    icon: { kind: 'image', source: require('@/assets/icons/airbnb.webp'), background: '#FF385C' },
+    preview: { still: require('@/assets/previews/airbnb.webp'), video: require('@/assets/previews/airbnb.mp4') },
+    homeAt: 0.75,
   },
   {
     slug: 'mrmr',
