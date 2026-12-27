@@ -14,7 +14,7 @@ const groups = kinds.map(({ id, groups }) => ({ id, groups: groups.map(({ key, l
 <Base
   opening
   title={`${project.name}: React Native animations from real apps`}
-  description={`${total} open-source React Native animations rebuilt from real iPhone apps. Watch each one, read its code and try it on your phone with Expo Go.`}
+  description={`${total}+ open-source React Native animations rebuilt from real iPhone apps. Watch each one, read its code and try it on your phone with Expo Go.`}
 >
   <script is:inline slot="head">
     // The grid waits for its filter instead of showing everything first.
@@ -26,7 +26,7 @@ const groups = kinds.map(({ id, groups }) => ({ id, groups: groups.map(({ key, l
     <h1><Wordmark /></h1>
     <div class="about">
       <p class="line">Animations from real iPhone apps, rebuilt in React Native, with the code to copy.</p>
-      <p class="quiet">{total} open-source animations</p>
+      <p class="quiet">{total}+ open-source animations</p>
       <ul class="ways">
         <li><a class="button" href={href('try/')}>Try the app</a></li>
         {project.repo && <li><a class="button plain" href={project.repo}><GitHubMark />GitHub</a></li>}
