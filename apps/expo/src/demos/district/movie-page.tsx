@@ -155,8 +155,10 @@ export const MoviePage = memo(function MoviePage({
   const date = movie.releasing ?? `${movie.year}`;
   const buzz = [
     { emoji: '🎬', title: `From ${movie.director}`, body: movie.tagline ?? `A ${movie.genres[0]?.toLowerCase()} film made for the biggest screen you can find.` },
-    { emoji: '⭐', title: `Rated ${movie.rating}/10`, body: `${movie.votes.toLocaleString('en-IN')} viewers on TMDB have rated it so far.` },
-    { emoji: '🍿', title: movie.tags[0], body: `${movie.runtime} of ${movie.genres.slice(0, 2).join(' & ').toLowerCase()}. Grab the big popcorn.` },
+    ...(movie.rating
+      ? [{ emoji: '⭐', title: `Rated ${movie.rating}/10`, body: `${movie.votes.toLocaleString('en-IN')} viewers on TMDB have rated it so far.` }]
+      : []),
+    { emoji: '🍿', title: movie.tags[0], body: `${movie.runtime ?? 'A lot'} of ${movie.genres.slice(0, 2).join(' & ').toLowerCase()}. Grab the big popcorn.` },
   ];
 
   return (
@@ -215,7 +217,7 @@ export const MoviePage = memo(function MoviePage({
           <Text style={styles.title}>{movie.title}</Text>
           <Text style={styles.meta}>
             {movie.certificate} | {movie.language}
-            {movie.dubs.length ? ` +${movie.dubs.length} more` : ''} | {movie.runtime}
+            {movie.dubs.length ? ` +${movie.dubs.length} more` : ''}{movie.runtime ? ` | ${movie.runtime}` : ''}
           </Text>
           <Text style={styles.metaMuted}>
             {movie.releasing ? `Releasing on ${movie.releasing}` : `In cinemas · ${movie.genres.slice(0, 2).join(', ')}`}

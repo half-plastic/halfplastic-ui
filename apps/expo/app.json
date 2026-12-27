@@ -62,7 +62,7 @@
     },
     "updates": {
       "url": "https://u.expo.dev/4056b75b-5b2b-4a00-bf54-2152f5ddb22b",
-      "assetPatternsToBeBundled": ["assets/updates/**", "assets/previews/blinkit.*", "node_modules/expo-router/assets/**"]
+      "assetPatternsToBeBundled": ["assets/updates/**", "assets/previews/blinkit.*", "assets/previews/district.*", "assets/district/dune-3/**", "assets/district/beyond-the-spider-verse/**", "node_modules/expo-router/assets/**"]
     }
   }
 }

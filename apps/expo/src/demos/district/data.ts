@@ -9,9 +9,11 @@ export type Movie = {
   title: string;
   overview: string;
   tagline: string | null;
-  runtime: string;
+  /** null until it is known. */
+  runtime: string | null;
   year: number;
-  rating: number;
+  /** null while there is none. */
+  rating: number | null;
   votes: number;
   genres: readonly string[];
   director: string;
@@ -34,9 +36,9 @@ export type Movie = {
 
 /** What the scrape can't tell us: hype, dubs, certificates, re-releases. */
 const extra: Record<string, Pick<Movie, 'dubs' | 'certificate' | 'hype' | 'releasing' | 'tags'>> = {
-  'dune-2': { dubs: ['Hindi', 'Tamil', 'Telugu'], certificate: 'UA', hype: 537, releasing: null, tags: ['Filmed for IMAX', 'Sci-fi Epic'] },
+  'dune-3': { dubs: ['Hindi', 'Tamil', 'Telugu'], certificate: 'UA', hype: 537, releasing: null, tags: ['Filmed for IMAX', 'Sci-fi Epic'] },
   oppenheimer: { dubs: ['Hindi'], certificate: 'UA', hype: 482, releasing: null, tags: ['Shot on IMAX film', 'Biopic'] },
-  'spider-verse': { dubs: ['Hindi', 'Tamil', 'Telugu', 'Bengali', 'Malayalam'], certificate: 'U', hype: 391, releasing: null, tags: ['Animated', 'Multiverse'] },
+  'beyond-the-spider-verse': { dubs: ['Hindi', 'Tamil', 'Telugu', 'Bengali', 'Malayalam'], certificate: 'U', hype: 391, releasing: null, tags: ['Animated', 'Multiverse'] },
   interstellar: { dubs: ['Hindi'], certificate: 'UA', hype: 612, releasing: '5th Dec 2026', tags: ['IMAX re-release', 'Space Odyssey'] },
   jawan: { dubs: ['Tamil', 'Telugu'], certificate: 'UA', hype: 510, releasing: null, tags: ['Mass Entertainer', 'Action'] },
   'top-gun': { dubs: ['Hindi', 'Tamil'], certificate: 'UA', hype: 268, releasing: null, tags: ['IMAX', 'Aerial Action'] },
@@ -54,7 +56,7 @@ export const movies: Movie[] = tmdb.map((m) => ({
   ...extra[m.id],
 }));
 
-export const spotlight = ['dune-2', 'jawan', 'interstellar', 'spider-verse', 'oppenheimer'].map(
+export const spotlight = ['dune-3', 'interstellar', 'beyond-the-spider-verse', 'oppenheimer', 'jawan'].map(
   (id) => movies.find((m) => m.id === id)!,
 );
 
