@@ -225,6 +225,8 @@ const code = onGitHub(demo.folder);
   .peek {
     display: flex;
     justify-content: center;
+    /* The phone keeps its height and runs out at the bottom. */
+    align-items: flex-start;
     height: clamp(150px, 18vw, 240px);
     padding-top: clamp(16px, 2vw, 28px);
     overflow: hidden;
