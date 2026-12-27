@@ -138,6 +138,16 @@ export const demos: Demo[] = [
     preview: { still: require('@/assets/previews/shop.webp'), video: require('@/assets/previews/shop.mp4') },
   },
   {
+    slug: 'blinkit',
+    app: 'Blinkit',
+    title: 'Category browsing & product cards',
+    description:
+      'Blinkit’s category flow: a pinned search over the categories grid, a listing pushed like a native screen, and product cards that zoom out of the tapped tile, swipe side to side, and snap to fill the screen (corners landing under the display’s) once you scroll into them.',
+    tags: ['shared element', 'pager', 'liquid glass', 'scroll'],
+    icon: { kind: 'image', source: require('@/assets/icons/blinkit.png'), background: '#FFE141' },
+    preview: { still: require('@/assets/previews/blinkit.webp'), video: require('@/assets/previews/blinkit.mp4') },
+  },
+  {
     slug: 'spotify',
     app: 'Spotify',
     title: 'Peeking modal',
@@ -167,6 +177,16 @@ export const demos: Demo[] = [
     tags: ['pager', 'gestures', 'video', 'chat', 'chart', 'numbers', 'keyboard'],
     icon: { kind: 'image', source: require('@/assets/icons/polymarket.webp'), background: '#1F6BFF' },
     preview: { still: require('@/assets/previews/polymarket.webp'), video: require('@/assets/previews/polymarket.mp4') },
+  },
+  {
+    slug: 'district',
+    app: 'District',
+    title: 'Movie cards & seat map',
+    description:
+      'District’s movie booking (same team as Blinkit): movie cards that zoom out of the poster and play the trailer, snap to full screen as you scroll, then a language sheet, showtimes, and a pinch-to-zoom seat map with a mini-map.',
+    tags: ['shared element', 'pager', 'video', 'pinch', 'liquid glass'],
+    icon: { kind: 'image', source: require('@/assets/icons/district.png'), background: '#7A34D6' },
+    preview: { still: require('@/assets/previews/district.webp'), video: require('@/assets/previews/district.mp4') },
   },
   {
     slug: 'kissaten',
@@ -507,26 +527,6 @@ export const demos: Demo[] = [
     tags: ['pager', 'tabs', 'chat', 'keyboard'],
     icon: { kind: 'image', source: require('@/assets/icons/mrmr.png'), background: '#DC939F' },
     preview: { still: require('@/assets/previews/mrmr.webp'), video: require('@/assets/previews/mrmr.mp4') },
-  },
-  {
-    slug: 'district',
-    app: 'District',
-    title: 'Movie cards & seat map',
-    description:
-      'District’s movie booking (same team as Blinkit): movie cards that zoom out of the poster and play the trailer, snap to full screen as you scroll, then a language sheet, showtimes, and a pinch-to-zoom seat map with a mini-map.',
-    tags: ['shared element', 'pager', 'video', 'pinch', 'liquid glass'],
-    icon: { kind: 'image', source: require('@/assets/icons/district.png'), background: '#7A34D6' },
-    preview: { still: require('@/assets/previews/district.webp'), video: require('@/assets/previews/district.mp4') },
-  },
-  {
-    slug: 'blinkit',
-    app: 'Blinkit',
-    title: 'Category browsing & product cards',
-    description:
-      'Blinkit’s category flow: a pinned search over the categories grid, a listing pushed like a native screen, and product cards that zoom out of the tapped tile, swipe side to side, and snap to fill the screen (corners landing under the display’s) once you scroll into them.',
-    tags: ['shared element', 'pager', 'liquid glass', 'scroll'],
-    icon: { kind: 'image', source: require('@/assets/icons/blinkit.png'), background: '#FFE141' },
-    preview: { still: require('@/assets/previews/blinkit.webp'), video: require('@/assets/previews/blinkit.mp4') },
   },
   {
     slug: 'x-drawer',
