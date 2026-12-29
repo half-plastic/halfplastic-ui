@@ -6,8 +6,8 @@ import { demos, href, project } from '../lib/data';
 
 <Base title={`Page not found: ${project.name}`} description="There is no page at this address." noindex>
   <h1>There is no page here</h1>
-  <p>The address may have a typo, or the animation has a new name. <a class="link" href={href()}>See all {demos.length}+ animations</a>, or one of the newest.</p>
-  <h2 class="sr">The newest</h2>
+  <p><a class="link" href={href()}>See all {demos.length}+ animations</a>, or try one of these.</p>
+  <h2 class="sr">A few of them</h2>
   <ul>
     {demos.slice(0, 3).map((demo) => <Card demo={demo} />)}
   </ul>
