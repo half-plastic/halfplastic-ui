@@ -83,7 +83,9 @@
 
 ## Try it
 
-You need [Node](https://nodejs.org) and the [Expo Go](https://expo.dev/go) app on your phone.
+[Get the app on your iPhone with TestFlight](https://testflight.apple.com/join/gBpnyMD1). It is built and tested on iPhone, so it's iOS only for now.
+
+To run the code, you need [Node](https://nodejs.org) and the [Expo Go](https://expo.dev/go) app on your iPhone.
 
 ```bash
 git clone https://github.com/half-plastic/halfplastic-ui.git
@@ -92,9 +94,9 @@ npm install
 npx expo start
 ```
 
-Expo Go has to be version 59. The App Store and Google Play have 58 until early January 2027; [the website](https://halfplastic.vercel.app/try/) says how to get 59 before then.
+Expo Go has to be version 59. The App Store has 58 until early January 2027; [the website](https://halfplastic.vercel.app/try/) says how to get 59 before then.
 
-Scan the QR code with your phone, or press `i` for the iOS simulator. Everything runs in Expo Go, so there is no native build. The animations are made for iPhone. On Android, the parts that use SwiftUI fall back to plain React Native views.
+Scan the QR code with your iPhone, or press `i` for the iOS simulator. Everything runs in Expo Go, so there is no native build. Android isn't tested yet, so check there before you use an animation in an Android app.
 
 ## How it is laid out
 

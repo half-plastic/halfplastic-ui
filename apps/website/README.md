@@ -51,7 +51,7 @@ Add it to the app as the main README describes and build again. Two things to kn
 
 ## Try the app
 
-`/try/` is the one place that says how to get the app onto a phone. The app needs Expo Go 59, and until early January 2027 the App Store and Google Play have 58. When both have 59, set `expoGoInStores` to `true` in `site.config.mjs`: the page then links to the stores and leaves the detours out. The picture of the app is `src/assets/app-home.webp`.
+`/try/` is the one place that says how to get the app onto a phone. The app needs Expo Go 59, and until early January 2027 the App Store has 58. When it has 59, set `expoGoInStores` to `true` in `site.config.mjs`: the page then links to the store and leaves the detours out. The picture of the app is `src/assets/app-home.webp`.
 
 ## In the browser
 

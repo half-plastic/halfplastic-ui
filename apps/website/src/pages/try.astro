@@ -1,38 +1,28 @@
 ---
 import { Image } from 'astro:assets';
 
-import { expoGoInStores } from '../../site.config.mjs';
+import { expoGoInStores, testFlightBeta } from '../../site.config.mjs';
 import home from '../assets/app-home.webp';
 import Commands from '../components/Commands.astro';
 import PhoneFrame from '../components/PhoneFrame.astro';
 import Base from '../layouts/Base.astro';
-import { demos, href, project } from '../lib/data';
+import { demos, project } from '../lib/data';
 
 const appStore = 'https://apps.apple.com/app/expo-go/id982107779';
-const googlePlay = 'https://play.google.com/store/apps/details?id=host.exp.exponent';
-/** From Expo's own list of versions, https://expo.dev/go */
-const android59 = 'https://github.com/expo/expo-go-releases/releases/download/Expo-Go-59.0.3/Expo-Go-59.0.3.apk';
 const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
 ---
 
 <Base
   title={`Try the app: ${project.name}`}
-  description={`Get all ${demos.length}+ animations onto your phone in three steps, with Expo Go and a computer.`}
+  description={`Get all ${demos.length}+ animations onto your iPhone with TestFlight, or run them from the code with Expo Go.`}
 >
   <div class="page">
     <div class="intro">
       <h1>The whole gallery on your phone, every animation ready to touch</h1>
-      <p class="lead">It isn’t in the App Store yet. For now you run it from your computer, which takes a few minutes.</p>
-      {
-        !expoGoInStores && (
-          <p class="lead quiet">
-            Works today on Android phones and in the iPhone simulator on a Mac. On an iPhone the easy way has to wait until early January: <a class="link" href="#expo-go">here is why</a>.
-          </p>
-        )
-      }
-      <div class="small">
-        <p>You need a computer for this. Open this page there, or watch the animations here for now.</p>
-        <a class="button" href={href()}>Browse the animations</a>
+      <p class="lead">On an iPhone, get it with TestFlight, Apple’s free app for trying apps before they reach the App Store. Made for iPhone, so it’s iOS only for now.</p>
+      <div class="get">
+        <a class="button" href={testFlightBeta}>Get it with TestFlight</a>
+        <p>Open this page on your iPhone. If you don’t have TestFlight yet, install it first, then come back and tap the button again.</p>
       </div>
     </div>
 
@@ -50,61 +40,56 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
       </PhoneFrame>
     </div>
 
-    <ol class="steps">
-      <li id="expo-go">
-        <h2>Get Expo Go on your phone</h2>
-        <p>A free app that opens projects like this one.</p>
-        {
-          expoGoInStores ? (
-            <div class="buttons">
-              <a class="button plain" href={appStore}>App Store</a>
-              <a class="button plain" href={googlePlay}>Google Play</a>
-            </div>
-          ) : (
-            <>
-              <p>
-                You need version 59. The <a class="link" href={appStore}>App Store</a> and{' '}
-                <a class="link" href={googlePlay}>Google Play</a> have 58 until early January.
-              </p>
-              <dl>
-                <div>
-                  <dt>iPhone</dt>
-                  <dd>
-                    Wait for January, or, with a paid Apple Developer account, put version 59 on your phone{' '}
-                    <a class="link" href={testFlight}>through TestFlight</a>.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Android</dt>
-                  <dd>
-                    <a class="link" href={android59}>Download version 59</a> from Expo and open the file on your phone.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Mac, no phone</dt>
-                  <dd>With Xcode installed, skip this step. After step 2, press i and the app opens in the iPhone simulator.</dd>
-                </div>
-              </dl>
-            </>
-          )
-        }
-      </li>
-      <li>
-        <h2>Run this on your computer</h2>
-        <p>
-          In a terminal, all four lines. You need <a class="link" href="https://nodejs.org/en/download">Node</a> and Git.
-        </p>
-        <Commands />
-      </li>
-      <li>
-        <h2>Scan the code that appears</h2>
-        <p>
-          A square code shows up in the terminal. On an iPhone, point the camera at it. On Android, open Expo Go and tap Scan QR
-          code.
-        </p>
-        <p>Your phone and computer have to be on the same Wi-Fi.</p>
-      </li>
-    </ol>
+    <section class="code" id="code">
+      <h2>Run the code</h2>
+      <p class="about">For a look inside, or to change something. It takes a computer and a few minutes.</p>
+      <ol class="steps">
+        <li id="expo-go">
+          <h3>Get Expo Go on your iPhone</h3>
+          <p>A free app that opens projects like this one.</p>
+          {
+            expoGoInStores ? (
+              <div class="buttons">
+                <a class="button plain" href={appStore}>App Store</a>
+              </div>
+            ) : (
+              <>
+                <p>
+                  You need version 59. The <a class="link" href={appStore}>App Store</a> has 58 until early January.
+                </p>
+                <dl>
+                  <div>
+                    <dt>iPhone</dt>
+                    <dd>
+                      Wait for January, or, with a paid Apple Developer account, put version 59 on your phone{' '}
+                      <a class="link" href={testFlight}>through TestFlight</a>.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Mac, no phone</dt>
+                    <dd>With Xcode installed, skip this step. After step 2, press i and the app opens in the iPhone simulator.</dd>
+                  </div>
+                </dl>
+              </>
+            )
+          }
+        </li>
+        <li>
+          <h3>Run this on your computer</h3>
+          <p>
+            In a terminal, all four lines. You need <a class="link" href="https://nodejs.org/en/download">Node</a> and Git.
+          </p>
+          <Commands />
+        </li>
+        <li>
+          <h3>Scan the code that appears</h3>
+          <p>
+            A square code shows up in the terminal. Point your iPhone’s camera at it.
+          </p>
+          <p>Your phone and computer have to be on the same Wi-Fi.</p>
+        </li>
+      </ol>
+    </section>
   </div>
 </Base>
 
@@ -129,11 +114,13 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
   .lead + .lead {
     margin-top: 10px;
   }
-  .small {
-    margin-top: 24px;
+  .get {
+    margin-top: 28px;
   }
-  .small .button {
+  .get p {
+    max-width: 30em;
     margin-top: 14px;
+    color: #c9c9c4;
   }
   .stage {
     display: grid;
@@ -172,7 +159,15 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
     line-height: 42px;
     text-align: center;
   }
-  h2 {
+  .code h2 {
+    font-size: clamp(28px, 2.6vw, 38px);
+    line-height: 1.15;
+  }
+  .about {
+    max-width: 34em;
+    margin: 12px 0 40px;
+  }
+  h3 {
     margin-bottom: 8px;
     font-size: clamp(23px, 2vw, 28px);
     line-height: 1.25;
@@ -208,7 +203,7 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
     .steps li {
       padding-left: 0;
     }
-    h2 {
+    h3 {
       display: flex;
       align-items: center;
       min-height: 42px;
@@ -235,9 +230,6 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
     }
     .intro {
       padding-top: 24px;
-    }
-    .small {
-      display: none;
     }
     .stage {
       grid-column: 2;
