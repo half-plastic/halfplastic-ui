@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 
 import { expoGoInStores, testFlightBeta } from '../../site.config.mjs';
 import home from '../assets/app-home.webp';
+import testFlightIcon from '../assets/testflight.png';
 import Commands from '../components/Commands.astro';
 import PhoneFrame from '../components/PhoneFrame.astro';
 import Base from '../layouts/Base.astro';
@@ -19,10 +20,13 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
   <div class="page">
     <div class="intro">
       <h1>The whole gallery on your phone, every animation ready to touch</h1>
-      <p class="lead">On an iPhone, get it with TestFlight, Apple’s free app for trying apps before they reach the App Store. Made for iPhone, so it’s iOS only for now.</p>
+      <p class="lead">Try it on your iPhone with TestFlight, Apple’s free app for trying apps before they reach the App Store. Made for iPhone, so it’s iOS only for now.</p>
       <div class="get">
-        <a class="button" href={testFlightBeta}>Get it with TestFlight</a>
-        <p>Open this page on your iPhone. If you don’t have TestFlight yet, install it first, then come back and tap the button again.</p>
+        <a class="badge" href={testFlightBeta}>
+          <Image src={testFlightIcon} alt="" width={44} height={44} densities={[1, 2, 3]} loading="eager" />
+          <span><small>Try on</small> TestFlight</span>
+        </a>
+        <p>Open this page on your iPhone. If you don’t have TestFlight yet, install it first, then come back and tap Try on TestFlight again.</p>
       </div>
     </div>
 
@@ -116,6 +120,40 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
   }
   .get {
     margin-top: 28px;
+  }
+  /* White, like Apple's badge for dark pages, in the letters of the reader's Apple device. */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 64px;
+    padding: 0 20px 0 10px;
+    border-radius: 16px;
+    background: #fff;
+    color: #000;
+    font-family: -apple-system, BlinkMacSystemFont, var(--sans);
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    transition: background-color 0.15s;
+  }
+  .badge img {
+    width: 44px;
+    height: 44px;
+    border-radius: 22.5%;
+  }
+  .badge small {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  @media (hover: hover) {
+    .badge:hover {
+      background: #e8e8ed;
+    }
   }
   .get p {
     max-width: 30em;
