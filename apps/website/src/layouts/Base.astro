@@ -32,6 +32,9 @@ const touchIcon = await getImage({ src: iconSquare, width: 180, height: 180, for
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const picture = new URL(og.src, Astro.site);
 const here = Astro.url.pathname;
+/** These two pages leave out the links to themselves. */
+const onTry = here === href('try/');
+const onAbout = here === href('about/');
 ---
 
 <!doctype html>
@@ -69,12 +72,8 @@ const here = Astro.url.pathname;
             <Wordmark />
           </a>
           <nav aria-label="Site">
-            <a href={href('try/')} aria-current={here === href('try/') ? 'page' : undefined}>
-              Try the app
-            </a>
-            <a class="second" href={href('about/')} aria-current={here === href('about/') ? 'page' : undefined}>
-              About
-            </a>
+            {!onTry && <a href={href('try/')}>Try the app</a>}
+            {!onAbout && <a class:list={{ second: !onTry }} href={href('about/')}>About</a>}
             {project.repo && <a class="github" href={project.repo}><GitHubMark />GitHub</a>}
           </nav>
         </header>
@@ -86,8 +85,8 @@ const here = Astro.url.pathname;
     <footer class="site-footer">
       <p>Studies of other people’s apps, not affiliated with any of them. The code is MIT licensed.</p>
       <nav aria-label="Footer">
-        <a class="link" href={href('try/')}>Try the app</a>
-        <a class="link" href={href('about/')}>About and credits</a>
+        {!onTry && <a class="link" href={href('try/')}>Try the app</a>}
+        {!onAbout && <a class="link" href={href('about/')}>About and credits</a>}
         <a class="link" href={href('support/')}>Support</a>
         <a class="link" href={href('privacy/')}>Privacy</a>
         <a class="link" href={href('terms/')}>Terms</a>
@@ -138,9 +137,6 @@ const here = Astro.url.pathname;
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
-  }
-  .site-header nav a[aria-current] {
-    color: var(--accent);
   }
   .site-footer {
     display: flex;
