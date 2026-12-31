@@ -95,7 +95,7 @@ npm install
 npx expo start
 ```
 
-Expo Go has to be version 59. It's free [through TestFlight](https://testflight.apple.com/join/GZJxxfUU) now, and in the App Store from early January 2027.
+Expo Go for SDK 59 is on [TestFlight](https://testflight.apple.com/join/GZJxxfUU).
 
 Scan the QR code with your iPhone, or press `i` for the iOS simulator. Everything runs in Expo Go, so there is no native build. Android isn't tested yet, so check there before you use an animation in an Android app.
 

@@ -47,37 +47,31 @@ const testFlight = 'https://testflight.apple.com/join/GZJxxfUU';
 
     <section class="code" id="code">
       <h2>Run the code</h2>
-      <p class="about">It takes a computer and a few minutes.</p>
+      <p class="about">It’s an Expo SDK 59 project and runs in Expo Go.</p>
       <ol class="steps">
         <li id="expo-go">
-          <h3>Get Expo Go on your iPhone</h3>
-          <p>A free app that opens projects like this one.</p>
-          {
-            expoGoInStores ? (
-              <div class="buttons">
-                <a class="button plain" href={appStore}>App Store</a>
-              </div>
-            ) : (
-              <>
-                <p>
-                  You need version 59. It’s free <a class="link" href={testFlight}>through TestFlight</a> now, and in
-                  the App Store from early January.
-                </p>
-                <p>On a Mac with Xcode, you can skip this step. Press i after step 2 to open the app in the iPhone simulator.</p>
-              </>
-            )
-          }
+          <h3>Install Expo Go</h3>
+          <dl>
+            <div>
+              <dt>iPhone</dt>
+              <dd>
+                Expo Go 59, available on{' '}
+                {expoGoInStores ? <a class="link" href={appStore}>the App Store</a> : <a class="link" href={testFlight}>TestFlight</a>}.
+              </dd>
+            </div>
+            <div>
+              <dt>Mac</dt>
+              <dd>Installs automatically in the iOS simulator.</dd>
+            </div>
+          </dl>
         </li>
         <li>
-          <h3>Run this on your computer</h3>
-          <p>
-            You need <a class="link" href="https://nodejs.org/en/download">Node</a> and Git.
-          </p>
+          <h3>Clone and start</h3>
           <Commands />
         </li>
         <li>
-          <h3>Scan the code that appears</h3>
-          <p>Use your iPhone’s camera, on the same Wi-Fi as your computer.</p>
+          <h3>Scan the QR code</h3>
+          <p>Or press i for the iOS simulator.</p>
         </li>
       </ol>
     </section>
@@ -194,11 +188,19 @@ const testFlight = 'https://testflight.apple.com/join/GZJxxfUU';
   .steps :global(.commands) {
     margin-top: 16px;
   }
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+  dl {
     margin-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  dl > div {
+    padding-block: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    font-weight: 500;
+  }
+  dd {
+    color: #c9c9c4;
   }
   @media (max-width: 639px) {
     /* The number beside the heading, the rest as wide as the screen. */
@@ -214,6 +216,13 @@ const testFlight = 'https://testflight.apple.com/join/GZJxxfUU';
     }
     .steps li::before {
       top: 0;
+    }
+  }
+  @media (min-width: 640px) {
+    dl > div {
+      display: grid;
+      grid-template-columns: 124px minmax(0, 1fr);
+      gap: 12px;
     }
   }
   @media (min-width: 900px) {
