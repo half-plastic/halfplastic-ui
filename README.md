@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://halfplastic.vercel.app">Website</a>
+  <a href="https://apps.apple.com/app/halfplastic-ui/id6852570226">App Store</a>
+  · <a href="https://halfplastic.vercel.app">Website</a>
   · <a href="#try-it">Run it</a>
   · <a href="docs/demos.md">Docs</a>
   · <a href="#licence">Licence</a>
@@ -83,7 +84,7 @@
 
 ## Try it
 
-[Get the app on your iPhone with TestFlight](https://testflight.apple.com/join/gBpnyMD1). It is built and tested on iPhone, so it's iOS only for now.
+[Get the app on the App Store](https://apps.apple.com/app/halfplastic-ui/id6852570226). It is built and tested on iPhone, so it's iOS only for now.
 
 To run the code, you need [Node](https://nodejs.org) and the [Expo Go](https://expo.dev/go) app on your iPhone.
 

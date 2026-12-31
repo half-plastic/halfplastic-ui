@@ -12,5 +12,5 @@ export const siteUrl = process.env.SITE_URL || 'https://halfplastic.vercel.app';
  */
 export const expoGoInStores = false;
 
-/** The public beta. Anyone with an iPhone can join. */
-export const testFlightBeta = 'https://testflight.apple.com/join/gBpnyMD1';
+/** The app on the App Store. Without a country, it opens the reader's own store. */
+export const appStorePage = 'https://apps.apple.com/app/halfplastic-ui/id6852570226';

@@ -1,9 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 
-import { expoGoInStores, testFlightBeta } from '../../site.config.mjs';
+import { appStorePage, expoGoInStores } from '../../site.config.mjs';
 import home from '../assets/app-home.webp';
-import testFlightIcon from '../assets/testflight.png';
+import appStoreIcon from '../assets/app-store.png';
 import Commands from '../components/Commands.astro';
 import PhoneFrame from '../components/PhoneFrame.astro';
 import Base from '../layouts/Base.astro';
@@ -15,18 +15,18 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
 
 <Base
   title={`Try the app: ${project.name}`}
-  description={`Get all ${demos.length}+ animations onto your iPhone with TestFlight, or run them from the code with Expo Go.`}
+  description={`Get all ${demos.length}+ animations onto your iPhone from the App Store, or run them from the code with Expo Go.`}
 >
   <div class="page">
     <div class="intro">
       <h1>Try it on your iPhone</h1>
       <p class="lead">iOS only for now.</p>
       <div class="get">
-        <a class="badge" href={testFlightBeta}>
-          <Image src={testFlightIcon} alt="" width={44} height={44} densities={[1, 2, 3]} loading="eager" />
-          <span><small>Try on</small> TestFlight</span>
+        <a class="badge" href={appStorePage}>
+          <Image src={appStoreIcon} alt="" width={44} height={44} densities={[1, 2, 3]} loading="eager" />
+          <span><small>Download on the</small> App Store</span>
         </a>
-        <p>You need TestFlight, Apple’s free app for betas.</p>
+        <p>Free, on iOS 16.4 or later.</p>
       </div>
     </div>
 
