@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 
 import { appStorePage, expoGoInStores } from '../../site.config.mjs';
 import home from '../assets/app-home.webp';
-import appStoreIcon from '../assets/app-store.png';
+import appleLogo from '../assets/apple-logo.png';
 import Commands from '../components/Commands.astro';
 import PhoneFrame from '../components/PhoneFrame.astro';
 import Base from '../layouts/Base.astro';
@@ -23,8 +23,8 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
       <p class="lead">iOS only for now.</p>
       <div class="get">
         <a class="badge" href={appStorePage}>
-          <Image src={appStoreIcon} alt="" width={44} height={44} densities={[1, 2, 3]} loading="eager" />
-          <span><small>Download on the</small> App Store</span>
+          <Image src={appleLogo} alt="" width={20} height={25} densities={[1, 2]} loading="eager" />
+          Download on the App Store
         </a>
         <p>Free, on iOS 16.4 or later.</p>
       </div>
@@ -65,13 +65,16 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
                   <div>
                     <dt>iPhone</dt>
                     <dd>
-                      Wait for January, or, with a paid Apple Developer account, put version 59 on your phone{' '}
-                      <a class="link" href={testFlight}>through TestFlight</a>.
+                      Version 59 will be a free update in early January. If you already have a paid Apple Developer
+                      account, you can get it early <a class="link" href={testFlight}>through TestFlight</a>.
                     </dd>
                   </div>
                   <div>
-                    <dt>Mac, no phone</dt>
-                    <dd>With Xcode installed, skip this step. After step 2, press i and the app opens in the iPhone simulator.</dd>
+                    <dt>Mac</dt>
+                    <dd>
+                      No need to wait. With Xcode installed, skip this step, then press i after step 2 to open the app
+                      in the iPhone simulator.
+                    </dd>
                   </div>
                 </dl>
               </>
@@ -118,38 +121,29 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
   .get {
     margin-top: 28px;
   }
-  /* White, like Apple's badge for dark pages, in the letters of the reader's Apple device. */
   .badge {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
-    height: 64px;
-    padding: 0 20px 0 10px;
-    border-radius: 16px;
-    background: #fff;
-    color: #000;
-    font-family: -apple-system, BlinkMacSystemFont, var(--sans);
-    font-size: 25px;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    gap: 11px;
+    height: 56px;
+    padding: 0 26px 0 23px;
+    border-radius: 28px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 20px;
+    font-weight: 500;
+    white-space: nowrap;
     transition: background-color 0.15s;
   }
+  /* The leaf makes the logo look low when it is centred. */
   .badge img {
-    width: 44px;
-    height: 44px;
-    border-radius: 22.5%;
-  }
-  .badge small {
-    display: block;
-    margin-bottom: 3px;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0;
+    width: 20px;
+    height: 25px;
+    margin-top: -3px;
   }
   @media (hover: hover) {
     .badge:hover {
-      background: #e8e8ed;
+      background: #74e3f5;
     }
   }
   .get p {
