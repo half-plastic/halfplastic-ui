@@ -95,7 +95,7 @@ npm install
 npx expo start
 ```
 
-Expo Go has to be version 59. The App Store has 58 until early January 2027; [the website](https://halfplastic.vercel.app/try/) says how to get 59 before then.
+Expo Go has to be version 59. It's free [through TestFlight](https://testflight.apple.com/join/GZJxxfUU) now, and in the App Store from early January 2027.
 
 Scan the QR code with your iPhone, or press `i` for the iOS simulator. Everything runs in Expo Go, so there is no native build. Android isn't tested yet, so check there before you use an animation in an Android app.
 

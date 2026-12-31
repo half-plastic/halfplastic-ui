@@ -10,7 +10,8 @@ import Base from '../layouts/Base.astro';
 import { demos, project } from '../lib/data';
 
 const appStore = 'https://apps.apple.com/app/expo-go/id982107779';
-const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
+/** Expo's own public beta of Expo Go, open to anyone. */
+const testFlight = 'https://testflight.apple.com/join/GZJxxfUU';
 ---
 
 <Base
@@ -59,24 +60,10 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
             ) : (
               <>
                 <p>
-                  You need version 59. The <a class="link" href={appStore}>App Store</a> has 58 until early January.
+                  You need version 59. It’s free <a class="link" href={testFlight}>through TestFlight</a> now, and in
+                  the App Store from early January.
                 </p>
-                <dl>
-                  <div>
-                    <dt>iPhone</dt>
-                    <dd>
-                      Version 59 will be a free update in early January. If you already have a paid Apple Developer
-                      account, you can get it early <a class="link" href={testFlight}>through TestFlight</a>.
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Mac</dt>
-                    <dd>
-                      No need to wait. With Xcode installed, skip this step, then press i after step 2 to open the app
-                      in the iPhone simulator.
-                    </dd>
-                  </div>
-                </dl>
+                <p>On a Mac with Xcode, you can skip this step. Press i after step 2 to open the app in the iPhone simulator.</p>
               </>
             )
           }
@@ -213,20 +200,6 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
     gap: 10px;
     margin-top: 16px;
   }
-  dl {
-    margin-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-  dl > div {
-    padding-block: 12px;
-    border-bottom: 1px solid var(--line);
-  }
-  dt {
-    font-weight: 500;
-  }
-  dd {
-    color: #c9c9c4;
-  }
   @media (max-width: 639px) {
     /* The number beside the heading, the rest as wide as the screen. */
     .steps li {
@@ -241,13 +214,6 @@ const testFlight = 'https://expo.fyi/deploy-expo-go-testflight';
     }
     .steps li::before {
       top: 0;
-    }
-  }
-  @media (min-width: 640px) {
-    dl > div {
-      display: grid;
-      grid-template-columns: 124px minmax(0, 1fr);
-      gap: 12px;
     }
   }
   @media (min-width: 900px) {
